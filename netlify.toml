@@ -1,0 +1,13 @@
+# Adecco at J.Crew Check-In — Netlify configuration
+# Publish the package root (index.html lives there) and route /api/* to the
+# backend function (database: Netlify Blobs). Deploy the CONTENTS of this
+# package so that netlify.toml sits at the site root.
+
+[build]
+  publish = "."
+  functions = "netlify/functions"
+
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/api/:splat"
+  status = 200

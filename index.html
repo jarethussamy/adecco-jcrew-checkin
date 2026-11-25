@@ -1,0 +1,1576 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#001e41" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="icon" href="data:," />
+    <title>Adecco at J.Crew — Check-In Demo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+    <style>
+      :root {
+        --bg: #eef1f5;
+        --surface: #ffffff;
+        --surface-2: #f6f8fa;
+        --ink: #0d1b2e;
+        --muted: #54657c;
+        --faint: #8595ab;
+        --line: #d7dee8;
+        --navy: #001e41;
+        --navy-2: #0a3163;
+        --red: #e4022e;
+        --red-dark: #b90224;
+        --green: #0e7a3d;
+        --green-bg: #e3f4e9;
+        --amber: #9a6206;
+        --amber-bg: #fdf0d5;
+        --chip-bg: #e8edf3;
+        --shadow: 0 1px 2px rgba(0, 30, 65, .06), 0 8px 24px rgba(0, 30, 65, .07);
+        --radius: 14px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #081120;
+          --surface: #101f33;
+          --surface-2: #0c1930;
+          --ink: #edf2f8;
+          --muted: #a3b4c8;
+          --faint: #7488a0;
+          --line: #263950;
+          --navy: #0a3163;
+          --navy-2: #123f77;
+          --green-bg: #123324;
+          --amber-bg: #3a2c10;
+          --chip-bg: #1c3049;
+          --shadow: 0 1px 2px rgba(0,0,0,.35), 0 8px 24px rgba(0,0,0,.3);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
+        font-size: 16px;
+        line-height: 1.45;
+      }
+      button, input, select, textarea { font: inherit; color: inherit; }
+      button { cursor: pointer; }
+      button, [role="button"], select, input:not([type="checkbox"], [type="radio"]) { min-height: 2.75rem; }
+      :focus-visible { outline: 3px solid var(--red); outline-offset: 2px; border-radius: 6px; }
+      .mono { font-family: "IBM Plex Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+
+      /* ---------- Header ---------- */
+      header.topbar {
+        background: linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 100%);
+        color: #fff;
+        padding: 20px 0 18px;
+      }
+      .wrap { max-width: 1060px; margin: 0 auto; padding: 0 18px; }
+      .brandrow { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 14px 20px; }
+      .brand { flex: 1 1 300px; min-width: 0; }
+      .brand .co { font-weight: 800; letter-spacing: .02em; font-size: 15px; text-transform: uppercase; }
+      .brand .co .x { color: #ff5c7a; font-weight: 600; text-transform: none; letter-spacing: 0; }
+      .brand h1 { margin: 4px 0 2px; font-size: clamp(24px, 4.5vw, 34px); font-weight: 800; letter-spacing: -.01em; line-height: 1.1; }
+      .brand p { margin: 0; color: #c3d2e6; font-size: 14.5px; max-width: 52ch; }
+      .demo-pill {
+        display: inline-block; margin-left: 10px; vertical-align: 4px;
+        background: var(--red); color: #fff; font-size: 11.5px; font-weight: 700;
+        letter-spacing: .09em; padding: 4px 9px; border-radius: 999px; text-transform: uppercase;
+      }
+      .headside { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+      .clockbox { text-align: right; }
+      .clockbox .time { font-size: 30px; font-weight: 600; line-height: 1; }
+      .clockbox .date { color: #c3d2e6; font-size: 13.5px; margin-top: 3px; }
+      .btn-export-head {
+        display: inline-flex; align-items: center; gap: 9px;
+        background: var(--red); color: #fff; border: 0; border-radius: 10px;
+        font-weight: 700; font-size: 15.5px; padding: 12px 18px; min-height: 3rem;
+        box-shadow: 0 4px 14px rgba(228, 2, 46, .35);
+      }
+      .btn-export-head:hover { background: var(--red-dark); }
+      .btn-export-head svg { flex: none; }
+
+      /* ---------- Demo notice ---------- */
+      .demo-note {
+        margin: 16px 0 0; background: var(--surface); border: 1px solid var(--line);
+        border-radius: var(--radius); padding: 12px 16px; box-shadow: var(--shadow);
+        display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; font-size: 14.5px;
+      }
+      .demo-note strong { color: var(--red); }
+      .demo-note .spacer { flex: 1; }
+      .linkbtn { background: none; border: 0; color: var(--navy-2); font-weight: 600; text-decoration: underline; padding: 6px 4px; min-height: 2.25rem; }
+      @media (prefers-color-scheme: dark) { .linkbtn { color: #9dc0ea; } .demo-note strong { color: #ff8296; } }
+
+      /* ---------- Tabs ---------- */
+      nav.tabs { display: flex; gap: 6px; margin: 18px 0 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 5px; box-shadow: var(--shadow); overflow-x: auto; }
+      nav.tabs button {
+        flex: 1 1 auto; white-space: nowrap; border: 0; background: transparent; color: var(--muted);
+        font-weight: 600; font-size: 15px; padding: 10px 14px; border-radius: 999px; min-height: 2.75rem;
+      }
+      nav.tabs button[aria-selected="true"] { background: var(--navy); color: #fff; }
+      nav.tabs button .count { background: var(--red); color: #fff; border-radius: 999px; font-size: 12px; padding: 1px 7px; margin-left: 6px; font-weight: 700; }
+      nav.tabs button[aria-selected="true"] .count { background: var(--red); }
+      @media (max-width: 560px) {
+        nav.tabs { flex-wrap: wrap; border-radius: 18px; }
+        nav.tabs button { flex: 1 1 40%; }
+      }
+
+      main { padding-bottom: 56px; }
+      section.panel { display: none; }
+      section.panel.active { display: block; }
+      .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 18px; }
+      .card h2 { margin: 0 0 4px; font-size: 19px; font-weight: 700; letter-spacing: -.01em; }
+      .card .sub { margin: 0 0 14px; color: var(--muted); font-size: 14px; }
+      .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+      @media (max-width: 820px) { .grid2 { grid-template-columns: 1fr; } .headside { align-items: flex-start; } .clockbox { text-align: left; } }
+
+      /* ---------- People rows ---------- */
+      .person { display: flex; align-items: center; gap: 13px; padding: 12px 0; border-top: 1px solid var(--line); }
+      .person:first-of-type { border-top: 0; }
+      .avatar { flex: none; width: 46px; height: 46px; border-radius: 50%; background: var(--navy); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 16px; letter-spacing: .02em; }
+      .avatar.on { background: var(--green); }
+      .person .who { flex: 1 1 auto; min-width: 0; }
+      .person .name { font-weight: 700; font-size: 16.5px; }
+      .person .meta { color: var(--muted); font-size: 13.5px; }
+      .chip { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .04em; padding: 3px 9px; border-radius: 999px; text-transform: uppercase; }
+      .chip.on { background: var(--green-bg); color: var(--green); }
+      .chip.off { background: var(--chip-bg); color: var(--muted); }
+      .chip.done { background: var(--chip-bg); color: var(--muted); }
+      @media (prefers-color-scheme: dark) { .chip.on { color: #6fd598; } }
+      .btn {
+        border-radius: 10px; border: 1px solid var(--line); background: var(--surface-2);
+        font-weight: 700; font-size: 15px; padding: 10px 16px; min-height: 2.9rem;
+      }
+      .btn-in { background: var(--red); border-color: var(--red); color: #fff; }
+      .btn-in:hover { background: var(--red-dark); }
+      .btn-out { background: var(--navy); border-color: var(--navy); color: #fff; }
+      .btn-out:hover { background: var(--navy-2); }
+      .btn.small { min-height: 2.4rem; padding: 7px 12px; font-size: 14px; }
+      .btn.danger { color: var(--red); }
+      .empty { color: var(--muted); font-size: 14.5px; padding: 14px 0 6px; }
+
+      /* ---------- Forms ---------- */
+      form.addform { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 10px; }
+      form.addform .full { grid-column: 1 / -1; }
+      @media (max-width: 640px) { form.addform { grid-template-columns: 1fr; } }
+      label.f { display: block; font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
+      input[type="text"], input[type="password"], input[type="date"], input[type="datetime-local"], select, textarea {
+        width: 100%; border: 1px solid var(--line); background: var(--surface); border-radius: 9px;
+        padding: 10px 12px; font-size: 15.5px;
+      }
+      textarea { min-height: 2.75rem; resize: vertical; }
+
+      /* ---------- Shift log ---------- */
+      .export-band {
+        display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: center;
+        background: var(--navy); color: #fff; border-radius: var(--radius);
+        padding: 16px 18px; margin-bottom: 16px; box-shadow: var(--shadow);
+      }
+      .export-band .txt { flex: 1 1 320px; }
+      .export-band .txt strong { display: block; font-size: 17.5px; margin-bottom: 2px; }
+      .export-band .txt span { color: #c3d2e6; font-size: 14px; }
+      .btn-export-big {
+        display: inline-flex; align-items: center; gap: 10px;
+        background: var(--red); color: #fff; border: 0; border-radius: 10px;
+        font-weight: 800; font-size: 16.5px; padding: 14px 22px; min-height: 3.4rem;
+        box-shadow: 0 4px 14px rgba(228, 2, 46, .4);
+      }
+      .btn-export-big:hover { background: var(--red-dark); }
+      .daybar { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; margin-bottom: 6px; }
+      .daybar .grow { flex: 1 1 180px; max-width: 260px; }
+      .rec { border-top: 1px solid var(--line); padding: 13px 0; }
+      .rec:first-of-type { border-top: 0; }
+      .rec .r1 { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; }
+      .rec .rname { font-weight: 700; font-size: 16px; }
+      .rec .times { color: var(--muted); font-size: 14.5px; }
+      .rec .times b { color: var(--ink); font-weight: 600; }
+      .rec .dur { margin-left: auto; font-weight: 700; font-size: 15px; }
+      .rec .note { color: var(--amber); font-size: 13.5px; margin-top: 3px; }
+      @media (prefers-color-scheme: dark) { .rec .note { color: #eec27a; } }
+      .rec .actions { margin-top: 8px; display: flex; gap: 8px; flex-wrap: wrap; }
+      .editbox { margin-top: 10px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+      .editbox .full { grid-column: 1 / -1; }
+      @media (max-width: 560px) { .editbox { grid-template-columns: 1fr; } }
+
+      /* ---------- Weekly table ---------- */
+      .wrow { display: flex; gap: 12px; align-items: baseline; padding: 11px 0; border-top: 1px solid var(--line); }
+      .wrow:first-of-type { border-top: 0; }
+      .wrow .wname { flex: 1 1 auto; font-weight: 600; min-width: 0; }
+      .wrow .wname small { display: block; color: var(--muted); font-weight: 400; font-size: 13px; }
+      .wrow .whours { font-weight: 700; font-size: 17px; }
+      .wbar { height: 7px; border-radius: 99px; background: var(--chip-bg); margin-top: 6px; overflow: hidden; }
+      .wbar i { display: block; height: 100%; background: var(--red); border-radius: 99px; }
+
+      /* ---------- Poster ---------- */
+      .poster-wrap { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+      .poster {
+        background: #fff; color: #0d1b2e; width: 100%; max-width: 520px;
+        border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow);
+        padding: 34px 30px 28px; text-align: center;
+      }
+      .poster .pco { color: #001e41; font-weight: 800; letter-spacing: .06em; font-size: 14px; text-transform: uppercase; }
+      .poster .pco em { color: #e4022e; font-style: normal; }
+      .poster h2 { font-size: 31px; margin: 8px 0 4px; letter-spacing: -.01em; color: #001e41; }
+      .poster p.psub { margin: 0 0 20px; color: #54657c; font-size: 15.5px; }
+      .poster .qrbox { display: inline-block; padding: 14px; border: 2px solid #001e41; border-radius: 14px; line-height: 0; }
+      .poster .qrbox img, .poster .qrbox canvas { width: 220px; height: 220px; }
+      .poster .plink { margin: 16px auto 0; max-width: 420px; color: #54657c; font-size: 13.5px; }
+      .poster .plink .mono { font-size: 12px; word-break: break-all; color: #001e41; font-weight: 600; }
+      .poster ol.steps { text-align: left; margin: 22px auto 6px; max-width: 380px; padding-left: 22px; font-size: 16px; color: #22344d; }
+      .poster ol.steps li { margin: 7px 0; }
+      .poster .pfoot { margin-top: 16px; padding-top: 14px; border-top: 1px solid #d7dee8; color: #8595ab; font-size: 13px; }
+      @media print {
+        body { background: #fff; }
+        header.topbar, .demo-note, nav.tabs, main section.panel:not(#panel-poster), .poster-actions, footer { display: none !important; }
+        #panel-poster { display: block !important; }
+        .poster { box-shadow: none; border: 0; max-width: 100%; }
+      }
+
+      /* ---------- Check-in mode (what employees see after scanning) ---------- */
+      .checkin-banner {
+        display: none; margin: 16px 0 0; background: var(--green); color: #fff;
+        border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow);
+      }
+      .checkin-banner h2 { margin: 0 0 4px; font-size: 22px; line-height: 1.15; }
+      .checkin-banner p { margin: 0; opacity: .92; font-size: 15px; max-width: 62ch; }
+      .checkin-banner .manager-link { color: #fff; font-weight: 700; text-decoration: underline; white-space: nowrap; }
+      body.checkin-mode .checkin-banner { display: block; }
+      body.checkin-mode .manager-only { display: none !important; }
+      body.checkin-mode nav.tabs { display: none; }
+      body.checkin-mode .brand p { display: none; }
+      body.checkin-mode #panel-station .btn-in, body.checkin-mode #panel-station .btn-out {
+        font-size: 17px; padding: 14px 20px; min-height: 3.4rem; border-radius: 12px;
+      }
+      body.checkin-mode #panel-station .person { padding: 16px 0; }
+      /* In employee view WITH the shared backend, the identity card is the
+         whole UI: no on-shift board, no station list, no quick-add — an
+         employee never sees the list, other people's shifts, or hours. */
+      body.checkin-mode.api-online #onShiftCard,
+      body.checkin-mode.api-online #quickAddCard,
+      body.checkin-mode.api-online #stationList,
+      body.checkin-mode.api-online #stationCardHead { display: none !important; }
+
+      /* ---------- Manager gate (PIN lock / setup) ---------- */
+      body.mgr-locked > header.topbar,
+      body.mgr-locked > .wrap,
+      body.mgr-locked > footer { display: none !important; }
+      #mgrGate { min-height: 100vh; display: grid; place-items: center; padding: 22px 16px; }
+      #mgrGate[hidden] { display: none; }
+      .gate-card {
+        background: var(--surface); border: 1px solid var(--line); border-radius: 18px;
+        box-shadow: var(--shadow); padding: 28px 24px; width: 100%; max-width: 430px;
+      }
+      .gate-card .co { font-weight: 800; letter-spacing: .02em; font-size: 14px; text-transform: uppercase; color: var(--navy-2); }
+      @media (prefers-color-scheme: dark) { .gate-card .co { color: #9dc0ea; } }
+      .gate-card h2 { margin: 8px 0 6px; font-size: 24px; letter-spacing: -.01em; }
+      .gate-card p { color: var(--muted); font-size: 14.5px; margin: 0 0 14px; }
+      .gate-card form { display: grid; gap: 10px; }
+      .gate-card .gate-err { color: var(--red); font-weight: 600; font-size: 14px; min-height: 1.2em; }
+      .gate-card .gate-note { margin-top: 14px; font-size: 13.5px; }
+      /* ---------- Netlify hosting ---------- */
+      .netlify-card { text-align: left; width: 100%; max-width: 720px; }
+      .netlify-card h3 { margin: 0 0 6px; font-size: 18px; }
+      .netlify-card ol { margin: 10px 0 14px; padding-left: 20px; color: var(--muted); font-size: 14.5px; }
+      .netlify-card ol li { margin: 6px 0; }
+      .netlify-card ol li b { color: var(--ink); }
+      .url-row { display: flex; gap: 10px; flex-wrap: wrap; }
+      .url-row input { flex: 1 1 260px; }
+      .url-current { margin-top: 10px; font-size: 13.5px; color: var(--muted); word-break: break-all; }
+      .url-current .mono { color: var(--ink); font-weight: 600; }
+
+      footer { color: var(--faint); font-size: 13px; text-align: center; padding: 0 18px 30px; }
+      #toast {
+        position: fixed; left: 50%; bottom: 22px; transform: translate(-50%, 80px);
+        background: var(--navy); color: #fff; padding: 13px 20px; border-radius: 12px;
+        font-weight: 600; font-size: 15px; box-shadow: 0 10px 30px rgba(0,0,0,.3);
+        transition: transform .25s ease; z-index: 50; max-width: min(92vw, 480px); text-align: center;
+      }
+      #toast.show { transform: translate(-50%, 0); }
+      @media (prefers-reduced-motion: reduce) { #toast { transition: none; } }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="wrap">
+        <div class="brandrow">
+          <div class="brand">
+            <div class="co">Adecco <span class="x">at</span> J.Crew</div>
+            <h1>Shift Check-In<span class="demo-pill">Demo</span></h1>
+            <p>Scan the poster QR and you land right here — tap your name to check in before your shift and check out after it. Every tap stamps the exact date and time.</p>
+          </div>
+          <div class="headside">
+            <div class="clockbox">
+              <div class="time mono" id="clock">--:--</div>
+              <div class="date" id="clockdate">—</div>
+            </div>
+            <button class="btn-export-head manager-only" id="btnExportHead" type="button">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Export CSV Spreadsheet
+            </button>
+            <button class="btn" id="btnMgrLogout" type="button" hidden style="background:transparent;color:#fff;border-color:rgba(255,255,255,.45)">Manager log out</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ============ MANAGER GATE (PIN lock / first-time setup) ============ -->
+    <div id="mgrGate" hidden>
+      <div class="gate-card">
+        <div class="co">Adecco at J.Crew</div>
+        <div id="gateSetup" hidden>
+          <h2>Create the manager PIN</h2>
+          <p>The shift list, roster, and CSV export are <strong>manager-only</strong>. No PIN exists yet — create one now. <strong>Whoever sets it first becomes the manager</strong>, so set it before you hand out the QR poster. Employees never need this PIN to check in or out.</p>
+          <form id="gateSetupForm">
+            <input type="password" id="pinNew" placeholder="New manager PIN (at least 4 characters)" autocomplete="new-password" />
+            <input type="password" id="pinNew2" placeholder="Repeat the PIN" autocomplete="new-password" />
+            <div class="gate-err" id="gateSetupErr"></div>
+            <button class="btn btn-in" type="submit" style="width:100%">Create PIN &amp; open the console</button>
+          </form>
+        </div>
+        <div id="gateLogin" hidden>
+          <h2>Manager sign-in</h2>
+          <p>The shift list, roster, and CSV export are <strong>manager-only</strong>. Enter the manager PIN to see them.</p>
+          <form id="gateLoginForm">
+            <input type="password" id="pinEntry" placeholder="Manager PIN" autocomplete="current-password" />
+            <div class="gate-err" id="gateLoginErr"></div>
+            <button class="btn btn-out" type="submit" style="width:100%">Unlock manager console</button>
+          </form>
+          <p class="gate-note">Employees: scan the QR poster instead — check-in needs no PIN.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="wrap">
+      <div class="demo-note manager-only" role="note">
+        <span><strong>Demo copy for review.</strong> It opens with sample employees and sample shifts so every feature — including the full CSV export — can be tried right away.</span>
+        <span class="spacer"></span>
+        <button class="linkbtn" id="btnClearDemo" type="button">Clear sample data &amp; start empty</button>
+      </div>
+
+      <div class="checkin-banner" role="note" aria-label="Employee check-in">
+        <h2>You're in the right place — check in here</h2>
+        <p>Find your name below and tap <strong>Check In</strong> when you arrive. Tap <strong>Check Out</strong> before you leave. Your date &amp; time are logged automatically — no sign-in, no password. &nbsp;<a class="manager-link" href="?" id="exitCheckinMode">Manager view →</a></p>
+      </div>
+
+      <nav class="tabs" role="tablist" aria-label="Check-in console sections">
+        <button role="tab" id="tab-station" aria-selected="true" data-tab="station">Check In / Out<span class="count" id="onShiftCount" hidden>0</span></button>
+        <button role="tab" id="tab-log" aria-selected="false" data-tab="log">Shift Log</button>
+        <button role="tab" id="tab-roster" aria-selected="false" data-tab="roster">Roster</button>
+        <button role="tab" id="tab-poster" aria-selected="false" data-tab="poster">QR Poster + Netlify</button>
+      </nav>
+
+      <main>
+        <!-- ============ STATION ============ -->
+        <section class="panel active" id="panel-station" role="tabpanel" aria-labelledby="tab-station">
+          <div class="grid2">
+            <div class="card" id="checkinCard">
+              <div id="stationCardHead">
+                <h2>Tap your name to check in / out</h2>
+                <p class="sub">Tap <strong>Check In</strong> when you arrive and <strong>Check Out</strong> when you leave. The time is stamped automatically — nothing to type, no sign-in.</p>
+              </div>
+              <div id="identityCard" hidden style="border:2px solid var(--line, #d8dee8);border-radius:12px;padding:14px;margin-bottom:14px">
+                <div id="identityKnown" hidden>
+                  <p class="sub" style="font-size:17px;margin-bottom:8px">You're checking in as <strong id="idName"></strong> <span class="mono" id="idBadge"></span></p>
+                  <button class="btn btn-in" id="idBigAction" type="button" style="width:100%;font-size:21px;padding:18px">Check In</button>
+                  <p class="sub" style="margin-top:8px">One tap — your date &amp; time are recorded automatically. Nothing to type.</p>
+                  <div id="idConfirm" class="sub" style="font-weight:600"></div>
+                  <p style="margin:6px 0 0"><button class="linkbtn" id="idSwitch" type="button">Not you? Switch person</button></p>
+                </div>
+                <div id="identityPick" hidden>
+                  <p class="sub" style="font-size:16px"><strong>First time on this phone?</strong> Tap your name once — this phone remembers you, and from then on it's one tap to check in or out, no typing. Your date &amp; time are recorded automatically.</p>
+                  <div id="idPickList"></div>
+                  <details style="margin-top:10px">
+                    <summary>Not on the list? Enter your name / initials + badge — once only</summary>
+                    <div style="display:grid;gap:8px;margin-top:10px">
+                      <input type="text" id="idFirstName" placeholder="Name or initials" autocomplete="off" />
+                      <input type="text" id="idFirstBadge" placeholder="Employee ID / badge" autocomplete="off" />
+                      <select id="idFirstShift">
+                        <option>Day · 7:00 AM – 3:30 PM</option>
+                        <option>Evening · 3:00 PM – 11:30 PM</option>
+                        <option>Night · 11:00 PM – 7:30 AM</option>
+                      </select>
+                      <button class="btn btn-out" id="idFirstSave" type="button">Remember me on this phone</button>
+                    </div>
+                  </details>
+                </div>
+              </div>
+              <div id="stationList"></div>
+            </div>
+            <div class="card" id="onShiftCard">
+              <h2>On shift right now</h2>
+              <p class="sub">Everyone with an open check-in, and how long they have been on.</p>
+              <div id="onShiftList"></div>
+            </div>
+          </div>
+          <div class="card" id="quickAddCard" style="margin-top:16px">
+            <h2>New employee starting today?</h2>
+            <p class="sub">Add them here and check them in on the spot — they join the roster for every shift after.</p>
+            <form class="addform" id="quickAddForm">
+              <div>
+                <label class="f" for="qaName">Full name</label>
+                <input type="text" id="qaName" required autocomplete="off" placeholder="e.g. Taylor Brooks" />
+              </div>
+              <div>
+                <label class="f" for="qaBadge">Employee ID / badge</label>
+                <input type="text" id="qaBadge" autocomplete="off" placeholder="e.g. A-1125" />
+              </div>
+              <div>
+                <label class="f" for="qaShift">Shift</label>
+                <select id="qaShift">
+                  <option>Day · 7:00 AM – 3:30 PM</option>
+                  <option>Evening · 3:00 PM – 11:30 PM</option>
+                  <option>Night · 11:00 PM – 7:30 AM</option>
+                </select>
+              </div>
+              <div class="full" style="display:flex;gap:10px;flex-wrap:wrap">
+                <button class="btn btn-in" type="submit">Add &amp; check in now</button>
+                <button class="btn" type="button" id="qaAddOnly">Add to roster only</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- ============ SHIFT LOG ============ -->
+        <section class="panel" id="panel-log" role="tabpanel" aria-labelledby="tab-log">
+          <div class="export-band">
+            <div class="txt">
+              <strong>Download the full records as a spreadsheet</strong>
+              <span>One CSV file with the complete employee roster, every check-in / check-out record with durations and notes, and weekly hours totals per employee. Opens in Excel or Google Sheets.</span>
+            </div>
+            <button class="btn-export-big" id="btnExportLog" type="button">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Export CSV / Download Spreadsheet
+            </button>
+          </div>
+
+          <div class="grid2">
+            <div class="card">
+              <h2>Records by day</h2>
+              <p class="sub">Pick a day to review it. A missed check-out can be fixed right on the record — the correction and its note stay in the log and in the CSV export.</p>
+              <div class="daybar">
+                <button class="btn small" id="dayPrev" type="button" aria-label="Previous day">← Prev</button>
+                <div class="grow">
+                  <label class="f" for="logDate">Date</label>
+                  <input type="date" id="logDate" />
+                </div>
+                <button class="btn small" id="dayNext" type="button" aria-label="Next day">Next →</button>
+              </div>
+              <div id="daySummary" class="sub" style="margin-bottom:4px"></div>
+              <div id="dayList"></div>
+            </div>
+            <div class="card">
+              <h2>Hours this week</h2>
+              <p class="sub" id="weekLabel">Monday–Sunday totals from completed and open shifts.</p>
+              <div id="weekList"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ ROSTER ============ -->
+        <section class="panel" id="panel-roster" role="tabpanel" aria-labelledby="tab-roster">
+          <div class="grid2">
+            <div class="card">
+              <h2>Employee roster</h2>
+              <p class="sub">Everyone who can check in at this site. Deactivated employees keep their history in the log and the CSV, but can no longer check in.</p>
+              <div id="rosterList"></div>
+            </div>
+            <div class="card">
+              <h2>Add to roster</h2>
+              <p class="sub">New Adecco placements at J.Crew go here first, then they can check in from the Station tab.</p>
+              <form class="addform" id="rosterAddForm" style="grid-template-columns:1fr">
+                <div>
+                  <label class="f" for="raName">Full name</label>
+                  <input type="text" id="raName" required autocomplete="off" placeholder="e.g. Taylor Brooks" />
+                </div>
+                <div>
+                  <label class="f" for="raBadge">Employee ID / badge</label>
+                  <input type="text" id="raBadge" autocomplete="off" placeholder="e.g. A-1125" />
+                </div>
+                <div>
+                  <label class="f" for="raShift">Shift</label>
+                  <select id="raShift">
+                    <option>Day · 7:00 AM – 3:30 PM</option>
+                    <option>Evening · 3:00 PM – 11:30 PM</option>
+                    <option>Night · 11:00 PM – 7:30 AM</option>
+                  </select>
+                </div>
+                <div>
+                  <button class="btn btn-out" type="submit" style="width:100%">Add employee</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ QR POSTER ============ -->
+        <section class="panel" id="panel-poster" role="tabpanel" aria-labelledby="tab-poster">
+          <div class="poster-wrap">
+            <div class="poster" id="poster">
+              <div class="pco">Adecco <em>at</em> J.Crew</div>
+              <h2>Check In Here</h2>
+              <p class="psub">Scan with your phone camera — it opens straight to check-in. No app, no sign-in.</p>
+              <div class="qrbox" id="qrbox" aria-label="QR code for the check-in page"></div>
+              <p class="plink">No camera? Type this link on your phone:<br /><span class="mono" id="posterLink"></span></p>
+              <ol class="steps">
+                <li>Point your phone camera at the code — it goes <strong>straight to Check In</strong>, not the manager console.</li>
+                <li>Find your name, tap <strong>Check In</strong> when you arrive.</li>
+                <li>Scan again and tap <strong>Check Out</strong> before you leave — your date, time, and hours are logged automatically.</li>
+              </ol>
+              <div class="pfoot">Adecco staffing at J.Crew · Keep this posted at the shift entrance</div>
+            </div>
+            <div class="poster-actions" style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
+              <button class="btn btn-out" id="btnDownloadQr" type="button">Download QR code image</button>
+              <button class="btn" id="btnRegenQr" type="button">Regenerate QR code</button>
+            </div>
+            <p class="sub" style="max-width:56ch;text-align:center;color:var(--muted);font-size:14px;margin:0">
+              The QR code always points at the <strong>check-in link</strong> printed on the poster (with <span class="mono">?checkin=1</span> on the end), so employees land directly on Check In / Out — not the manager log or roster. Any phone can open it, no sign-in needed.
+            </p>
+
+            <div class="card netlify-card">
+              <h3>Host it on Netlify — so the QR has its own public address</h3>
+              <p class="sub" style="margin-bottom:0">Right now the QR uses the Muse share link. For a permanent poster, host this same page on Netlify and point the QR at your Netlify address instead. Employees will still land straight on check-in.</p>
+              <ol>
+                <li><b>Download this page</b> with the button below — you get a single <span class="mono">index.html</span> file.</li>
+                <li>Go to <b>app.netlify.com/drop</b>, drag that file (or a folder containing it) onto the page. Netlify gives you a live URL like <span class="mono">https://adecco-jcrew-checkin.netlify.app</span> in seconds — no server needed.</li>
+                <li><b>Paste that Netlify URL below</b> and tap Update QR. The poster and QR instantly switch to <span class="mono">your-site.netlify.app/?checkin=1</span>.</li>
+                <li>Re-print the poster from this tab and post it at the entrance. Test it with a second phone before the shift.</li>
+              </ol>
+              <label class="f" for="netlifyUrl">Your Netlify site URL</label>
+              <div class="url-row">
+                <input type="text" id="netlifyUrl" placeholder="https://your-site.netlify.app" autocomplete="off" inputmode="url" />
+                <button class="btn btn-out" id="btnApplyNetlify" type="button">Update QR to this site</button>
+                <button class="btn" id="btnResetQrUrl" type="button">Reset to Muse link</button>
+              </div>
+              <p class="url-current">QR currently points to:<br /><span class="mono" id="qrCurrentUrl"></span></p>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
+                <button class="btn btn-in" id="btnDownloadHtml" type="button">Download index.html for Netlify</button>
+              </div>
+              <p class="sub" style="margin:10px 0 0;font-size:13.5px">Note for the manager: this package now INCLUDES the shared backend — a Netlify Function + Netlify Blobs database (and a local server.mjs twin). Host the whole backend package (not just this one file) and every phone posts to the same shared log; the Shift Log and CSV export then show all phones' check-ins. See README.md in the package. The list, log, roster, and CSV export are locked behind a manager PIN that only the manager knows — employees checking in never see them, and the server refuses the list and the export without the manager sign-in.</p>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer>Adecco at J.Crew — shift check-in demo · Scanning the poster QR opens this page in check-in mode (<span class="mono">?checkin=1</span>) · Ready to host as a single file on Netlify Drop · With the backend package hosted (Netlify Functions + Blobs), records save to ONE shared log for every phone and download in full with the Export CSV button; without the backend they live in this browser session.</footer>
+    </div>
+
+    <div id="toast" role="status" aria-live="polite"></div>
+
+    <script>
+    (function () {
+      "use strict";
+
+      /* ---------------- State (this browser session only) ---------------- */
+      var uid = 1;
+      function nextId() { return uid++; }
+
+      var employees = [];
+      var records = []; // {id, empId, inISO, outISO|null, note}
+
+      function empById(id) {
+        for (var i = 0; i < employees.length; i++) if (employees[i].id === id) return employees[i];
+        return null;
+      }
+      function openRecordFor(empId) {
+        for (var i = 0; i < records.length; i++) if (records[i].empId === empId && !records[i].outISO) return records[i];
+        return null;
+      }
+      function lastRecordFor(empId) {
+        var best = null;
+        for (var i = 0; i < records.length; i++) {
+          if (records[i].empId === empId && (!best || records[i].inISO > best.inISO)) best = records[i];
+        }
+        return best;
+      }
+
+      /* ---------------- Demo seed data (relative to today) ---------------- */
+      function at(dayOffset, h, m) {
+        var d = new Date();
+        d.setDate(d.getDate() + dayOffset);
+        d.setHours(h, m, 0, 0);
+        return d.toISOString();
+      }
+      function seed() {
+        employees = [
+          { id: nextId(), name: "Maria Gonzalez", badge: "A-1042", shift: "Day · 7:00 AM – 3:30 PM", active: true },
+          { id: nextId(), name: "James Carter", badge: "A-1077", shift: "Day · 7:00 AM – 3:30 PM", active: true },
+          { id: nextId(), name: "Priya Nair", badge: "A-1091", shift: "Evening · 3:00 PM – 11:30 PM", active: true },
+          { id: nextId(), name: "Deshawn Reed", badge: "A-1103", shift: "Evening · 3:00 PM – 11:30 PM", active: true },
+          { id: nextId(), name: "Sofia Marino", badge: "A-1118", shift: "Day · 7:00 AM – 3:30 PM", active: true },
+          { id: nextId(), name: "Tom Becker", badge: "A-0987", shift: "Day · 7:00 AM – 3:30 PM", active: false }
+        ];
+        var maria = employees[0].id, james = employees[1].id, priya = employees[2].id,
+            deshawn = employees[3].id, sofia = employees[4].id;
+        records = [
+          { id: nextId(), empId: maria, inISO: at(-2, 7, 2), outISO: at(-2, 15, 31), note: "" },
+          { id: nextId(), empId: priya, inISO: at(-2, 14, 57), outISO: at(-2, 23, 8), note: "" },
+          { id: nextId(), empId: james, inISO: at(-1, 6, 55), outISO: at(-1, 15, 6), note: "" },
+          { id: nextId(), empId: maria, inISO: at(-1, 7, 1), outISO: at(-1, 16, 45), note: "Missed check-out — end time confirmed by shift lead and fixed in the log." },
+          { id: nextId(), empId: deshawn, inISO: at(-1, 15, 3), outISO: at(-1, 23, 12), note: "" },
+          { id: nextId(), empId: sofia, inISO: at(0, 7, 6), outISO: at(0, 12, 2), note: "Left midday for a dentist appointment." },
+          { id: nextId(), empId: maria, inISO: at(0, 7, 4), outISO: at(0, 15, 33), note: "" },
+          { id: nextId(), empId: james, inISO: at(0, 6, 58), outISO: null, note: "" },
+          { id: nextId(), empId: priya, inISO: at(0, 14, 59), outISO: null, note: "" }
+        ];
+      }
+      seed();
+
+      /* ---------------- Shared backend API ----------------
+         When this page is hosted with the backend (Netlify Functions or the
+         local server.mjs), every phone reads/writes ONE shared database via
+         /api/*. Check-in/out timestamps are assigned by the SERVER.
+         If /api is unreachable (e.g. the static Muse demo), apiOnline stays
+         false and everything below falls back to the original in-browser
+         session behavior, untouched. */
+      var apiOnline = false;
+
+      /* ---------------- Manager auth ----------------
+         The list, the log, the roster, and the CSV export are MANAGER-ONLY,
+         enforced by the server: /api/state, /api/export.csv and every
+         roster/record edit require a session token from the manager PIN.
+         Employees never need it — their view uses /api/roster (names only)
+         and /api/my-status (their own open shift only). */
+      var mgrToken = null;
+      try { mgrToken = sessionStorage.getItem("adecco-manager-token") || null; } catch (e) {}
+      var mgrPinSet = false;
+      var mgrAuthed = false;
+      function setMgrToken(t) {
+        mgrToken = t || null;
+        mgrAuthed = !!mgrToken;
+        try {
+          if (mgrToken) sessionStorage.setItem("adecco-manager-token", mgrToken);
+          else sessionStorage.removeItem("adecco-manager-token");
+        } catch (e) {}
+        updateLogoutBtn();
+      }
+      function updateLogoutBtn() {
+        var b = document.getElementById("btnMgrLogout");
+        if (b) b.hidden = !(mgrAuthed && apiOnline && !isCheckinMode());
+      }
+      function showGate(mode) {
+        document.body.classList.add("mgr-locked");
+        var gate = document.getElementById("mgrGate");
+        if (gate) gate.hidden = false;
+        var s = document.getElementById("gateSetup"), l = document.getElementById("gateLogin");
+        if (s) s.hidden = mode !== "setup";
+        if (l) l.hidden = mode !== "login";
+        var inp = document.getElementById(mode === "setup" ? "pinNew" : "pinEntry");
+        if (inp) setTimeout(function () { inp.focus(); }, 50);
+      }
+      function hideGate() {
+        document.body.classList.remove("mgr-locked");
+        var gate = document.getElementById("mgrGate");
+        if (gate) gate.hidden = true;
+      }
+      function onUnauthorized() {
+        // A manager endpoint said 401: the token is gone/expired — lock up.
+        if (isCheckinMode() || !mgrPinSet) return;
+        setMgrToken(null);
+        showGate("login");
+        toast("Manager session ended — enter the PIN to see the list");
+      }
+
+      function apiFetch(path, body, opts2) {
+        opts2 = opts2 || {};
+        var opts = { method: body ? "POST" : "GET", headers: { "Content-Type": "application/json" } };
+        if (mgrToken) opts.headers["Authorization"] = "Bearer " + mgrToken;
+        if (body) opts.body = JSON.stringify(body);
+        return fetch("/api" + path, opts).then(function (r) {
+          return r.json().catch(function () { return {}; }).then(function (j) {
+            if (!r.ok) {
+              var e = new Error(j.error || ("API " + r.status));
+              e.status = r.status;
+              if (r.status === 401 && !opts2.noBounce) onUnauthorized();
+              throw e;
+            }
+            return j;
+          });
+        });
+      }
+      function mapApiState(st) {
+        employees = (st.employees || []).map(function (e) {
+          return { id: e.id, name: e.name, badge: e.badge || "", shift: e.shift || "", active: !!e.active };
+        });
+        records = (st.records || []).map(function (r) {
+          return { id: r.id, empId: r.employeeId, inISO: r.checkIn, outISO: r.checkOut || null, note: r.note || "" };
+        });
+        var mx = 0;
+        employees.forEach(function (e) { if (e.id > mx) mx = e.id; });
+        records.forEach(function (r) { if (r.id > mx) mx = r.id; });
+        uid = mx + 1;
+      }
+      function setApiOnline(on) {
+        apiOnline = on;
+        document.body.classList.toggle("api-online", on);
+        updateLogoutBtn();
+      }
+      function refreshFromServer() {
+        if (isCheckinMode()) return refreshEmployee();
+        return apiFetch("/state").then(function (st) {
+          if (!st || !Array.isArray(st.employees) || !Array.isArray(st.records)) throw new Error("API did not return state");
+          setApiOnline(true);
+          mapApiState(st);
+          renderAll();
+          renderIdentity();
+          return true;
+        }).catch(function () { setApiOnline(false); return false; });
+      }
+      /* Employee view data: names-only roster + MY open shift only.
+         The full list / log / hours are never fetched here. */
+      function refreshEmployee() {
+        return apiFetch("/roster").then(function (ro) {
+          if (!ro || !Array.isArray(ro.employees)) throw new Error("API did not return roster");
+          setApiOnline(true);
+          employees = ro.employees.map(function (e) {
+            return { id: e.id, name: e.name, badge: e.badge || "", shift: e.shift || "", active: !!e.active };
+          });
+          records = [];
+          var idn = loadIdentity();
+          if (!idn) { renderAll(); renderIdentity(); return true; }
+          return apiFetch("/my-status?employeeId=" + encodeURIComponent(idn.employeeId)).then(function (ms) {
+            if (ms && ms.openRecord) {
+              records = [{ id: ms.openRecord.id, empId: ms.openRecord.employeeId, inISO: ms.openRecord.checkIn, outISO: null, note: ms.openRecord.note || "" }];
+            }
+            var mx = 0;
+            employees.forEach(function (e) { if (e.id > mx) mx = e.id; });
+            records.forEach(function (r) { if (r.id > mx) mx = r.id; });
+            uid = mx + 1;
+            renderAll();
+            renderIdentity();
+            return true;
+          }).catch(function () { renderAll(); renderIdentity(); return true; });
+        }).catch(function () { setApiOnline(false); return false; });
+      }
+      /* Boot: figure out which world we're in.
+         - Employee view (?checkin=1): roster + my-status, never the list.
+         - Manager view with a backend: PIN gate first (setup if no PIN yet,
+           lock screen if a PIN exists and this browser isn't signed in).
+         - No backend reachable: original in-browser session behavior. */
+      function bootApi() {
+        if (isCheckinMode()) { refreshFromServer(); return; }
+        apiFetch("/manager/status", null, { noBounce: true }).then(function (st) {
+          if (!st || typeof st.pinSet !== "boolean") throw new Error("API did not return manager status");
+          setApiOnline(true);
+          mgrPinSet = st.pinSet;
+          if (st.authed && mgrToken) { mgrAuthed = true; updateLogoutBtn(); }
+          if (!mgrPinSet) { showGate("setup"); return; }
+          if (!mgrAuthed) { showGate("login"); return; }
+          hideGate();
+          refreshFromServer();
+        }).catch(function () { setApiOnline(false); });
+      }
+      // Keep every open phone in sync with the shared log.
+      setInterval(function () {
+        if (editingId !== null) return;
+        if (!apiOnline) return;
+        if (!isCheckinMode() && mgrPinSet && !mgrAuthed) return; // locked: don't hammer the API
+        refreshFromServer();
+      }, 30000);
+
+      /* ---------------- Remembered employee identity (this phone only) ----
+         First visit: tap your name once (or type name/initials + badge once).
+         The identity is saved in localStorage; every later visit opens
+         already knowing who you are — ONE big tap, no typing, and the date &
+         time come from the server timestamp, never from the employee. */
+      var IDENTITY_KEY = "adecco-device-identity";
+      function loadIdentity() {
+        try { var j = JSON.parse(localStorage.getItem(IDENTITY_KEY) || "null"); return j && j.employeeId ? j : null; }
+        catch (e) { return null; }
+      }
+      function saveIdentity(emp) {
+        try { localStorage.setItem(IDENTITY_KEY, JSON.stringify({ employeeId: emp.id, name: emp.name, badge: emp.badge || "" })); } catch (e) {}
+      }
+      function clearIdentity() { try { localStorage.removeItem(IDENTITY_KEY); } catch (e) {} }
+      function isCheckinMode() { return document.body.classList.contains("checkin-mode"); }
+
+      function renderIdentity() {
+        var card = document.getElementById("identityCard");
+        if (!card) return;
+        if (!isCheckinMode()) { card.hidden = true; return; }
+        card.hidden = false;
+        var known = document.getElementById("identityKnown");
+        var pick = document.getElementById("identityPick");
+        var idn = loadIdentity();
+        var emp = idn ? empById(idn.employeeId) : null;
+        if (idn && !emp && apiOnline) { /* employee was removed server-side */ clearIdentity(); idn = null; }
+        if (idn && (emp || !apiOnline)) {
+          known.hidden = false; pick.hidden = true;
+          document.getElementById("idName").textContent = emp ? emp.name : idn.name;
+          document.getElementById("idBadge").textContent = (emp && emp.badge) || idn.badge || "";
+          var open = emp ? openRecordFor(emp.id) : null;
+          var btn = document.getElementById("idBigAction");
+          btn.textContent = open ? "Check Out" : "Check In";
+          btn.className = open ? "btn btn-out" : "btn btn-in";
+          btn.style.width = "100%"; btn.style.fontSize = "21px"; btn.style.padding = "18px";
+        } else {
+          known.hidden = true; pick.hidden = false;
+          var act = employees.filter(function (e) { return e.active; });
+          document.getElementById("idPickList").innerHTML = act.length
+            ? act.map(function (e) {
+                return '<div class="person"><div class="who"><div class="name">' + esc(e.name) + '</div>' +
+                  '<div class="meta">Badge <span class="mono">' + esc(e.badge || "—") + '</span> · ' + esc(e.shift) + '</div></div>' +
+                  '<button class="btn btn-in" data-pick="' + e.id + '">This is me</button></div>';
+              }).join("")
+            : '<p class="empty">Nobody is on the roster yet — use the form below to add yourself once.</p>';
+        }
+      }
+
+      /* ---------------- Formatting helpers ---------------- */
+      function pad(n) { return (n < 10 ? "0" : "") + n; }
+      function fmtTime(iso) {
+        var d = new Date(iso), h = d.getHours(), ap = h >= 12 ? "PM" : "AM";
+        h = h % 12; if (h === 0) h = 12;
+        return h + ":" + pad(d.getMinutes()) + " " + ap;
+      }
+      function fmtDate(iso) {
+        var d = new Date(iso);
+        return d.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric", year: "numeric" });
+      }
+      function dayKey(iso) {
+        var d = new Date(iso);
+        return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+      }
+      function todayKey() { return dayKey(new Date().toISOString()); }
+      function durMs(rec) {
+        var end = rec.outISO ? new Date(rec.outISO).getTime() : Date.now();
+        return Math.max(0, end - new Date(rec.inISO).getTime());
+      }
+      function fmtDur(ms) {
+        var mins = Math.round(ms / 60000), h = Math.floor(mins / 60), m = mins % 60;
+        if (h === 0) return m + "m";
+        return h + "h " + pad(m) + "m";
+      }
+      function esc(s) {
+        return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+        });
+      }
+      function initials(name) {
+        var parts = String(name).trim().split(/\s+/);
+        var a = (parts[0] || "?").charAt(0);
+        var b = parts.length > 1 ? parts[parts.length - 1].charAt(0) : "";
+        return (a + b).toUpperCase();
+      }
+
+      /* ---------------- Toast ---------------- */
+      var toastTimer = null;
+      function toast(msg) {
+        var t = document.getElementById("toast");
+        t.textContent = msg;
+        t.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { t.classList.remove("show"); }, 3400);
+      }
+
+      /* ---------------- Clock ---------------- */
+      function tickClock() {
+        var now = new Date();
+        document.getElementById("clock").textContent =
+          now.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit", second: "2-digit" });
+        document.getElementById("clockdate").textContent =
+          now.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric", year: "numeric" });
+      }
+      tickClock();
+      setInterval(tickClock, 1000);
+      setInterval(function () { renderStation(); }, 60000);
+
+      /* ---------------- Tabs ---------------- */
+      var tabBtns = document.querySelectorAll("nav.tabs button");
+      tabBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          tabBtns.forEach(function (b) { b.setAttribute("aria-selected", "false"); });
+          btn.setAttribute("aria-selected", "true");
+          document.querySelectorAll("section.panel").forEach(function (p) { p.classList.remove("active"); });
+          document.getElementById("panel-" + btn.getAttribute("data-tab")).classList.add("active");
+          if (btn.getAttribute("data-tab") === "poster") drawQr();
+        });
+      });
+
+      /* ---------------- Station ---------------- */
+      function renderStation() {
+        var onList = document.getElementById("onShiftList");
+        var stList = document.getElementById("stationList");
+        if (isCheckinMode() && apiOnline) {
+          // Backend employee view: the identity card is the whole UI.
+          // Never render the on-shift board or the full station list here.
+          onList.innerHTML = "";
+          stList.innerHTML = "";
+          var cc = document.getElementById("onShiftCount");
+          cc.textContent = 0; cc.hidden = true;
+          return;
+        }
+        var open = records.filter(function (r) { return !r.outISO; });
+        var count = document.getElementById("onShiftCount");
+        count.textContent = open.length;
+        count.hidden = open.length === 0;
+
+        if (!open.length) {
+          onList.innerHTML = '<p class="empty">Nobody is checked in at the moment. The next check-in will appear here.</p>';
+        } else {
+          onList.innerHTML = open.map(function (r) {
+            var e = empById(r.empId); if (!e) return "";
+            return '<div class="person">' +
+              '<div class="avatar on">' + esc(initials(e.name)) + '</div>' +
+              '<div class="who"><div class="name">' + esc(e.name) + '</div>' +
+              '<div class="meta">In at <span class="mono">' + fmtTime(r.inISO) + '</span> · ' + esc(e.shift) + '</div></div>' +
+              '<div style="text-align:right"><span class="chip on">On shift</span>' +
+              '<div class="mono" style="margin-top:5px;font-weight:600">' + fmtDur(durMs(r)) + '</div></div></div>';
+          }).join("");
+        }
+
+        var actives = employees.filter(function (e) { return e.active; });
+        if (!actives.length) {
+          stList.innerHTML = '<p class="empty">No active employees yet — add the first one below.</p>';
+          return;
+        }
+        stList.innerHTML = actives.map(function (e) {
+          var openRec = openRecordFor(e.id);
+          var last = lastRecordFor(e.id);
+          var status, btn;
+          if (openRec) {
+            status = '<span class="chip on">On shift</span>';
+            btn = '<button class="btn btn-out" data-action="out" data-id="' + e.id + '">Check Out</button>';
+          } else if (last && dayKey(last.inISO) === todayKey() && last.outISO) {
+            status = '<span class="chip done">Shift done today</span>';
+            btn = '<button class="btn btn-in" data-action="in" data-id="' + e.id + '">Check In</button>';
+          } else {
+            status = '<span class="chip off">Not checked in</span>';
+            btn = '<button class="btn btn-in" data-action="in" data-id="' + e.id + '">Check In</button>';
+          }
+          return '<div class="person">' +
+            '<div class="avatar' + (openRec ? " on" : "") + '">' + esc(initials(e.name)) + '</div>' +
+            '<div class="who"><div class="name">' + esc(e.name) + ' ' + status + '</div>' +
+            '<div class="meta">Badge <span class="mono">' + esc(e.badge || "—") + '</span> · ' + esc(e.shift) + '</div></div>' +
+            btn + '</div>';
+        }).join("");
+      }
+
+      document.getElementById("panel-station").addEventListener("click", function (ev) {
+        var b = ev.target.closest("button[data-action]");
+        if (!b) return;
+        var e = empById(parseInt(b.getAttribute("data-id"), 10));
+        if (!e) return;
+        var action = b.getAttribute("data-action");
+        if (apiOnline) {
+          var p = action === "in" ? apiFetch("/checkin", { employeeId: e.id }) : apiFetch("/checkout", { employeeId: e.id });
+          p.then(function (res) {
+            if (isCheckinMode()) saveIdentity(e);
+            var rec2 = res.record;
+            if (action === "in") toast(e.name + " checked in at " + fmtTime(rec2.checkIn) + " · " + fmtDate(rec2.checkIn) + " (server time)");
+            else toast(e.name + " checked out at " + fmtTime(rec2.checkOut) + " · shift " + fmtDur(durMs({ inISO: rec2.checkIn, outISO: rec2.checkOut })));
+            return refreshFromServer();
+          }).catch(function (err2) { toast(err2.message || "Could not reach the shared log — try again"); });
+          return;
+        }
+        if (action === "in") {
+          if (openRecordFor(e.id)) return;
+          records.push({ id: nextId(), empId: e.id, inISO: new Date().toISOString(), outISO: null, note: "" });
+          toast(e.name + " checked in at " + fmtTime(new Date().toISOString()));
+        } else {
+          var rec = openRecordFor(e.id);
+          if (!rec) return;
+          rec.outISO = new Date().toISOString();
+          toast(e.name + " checked out at " + fmtTime(rec.outISO) + " · shift " + fmtDur(durMs(rec)));
+        }
+        if (isCheckinMode()) saveIdentity(e);
+        renderAll();
+        renderIdentity();
+      });
+
+      function readQuickAdd() {
+        var name = document.getElementById("qaName").value.trim();
+        if (!name) { document.getElementById("qaName").focus(); return null; }
+        return {
+          name: name,
+          badge: document.getElementById("qaBadge").value.trim(),
+          shift: document.getElementById("qaShift").value
+        };
+      }
+      function addEmployee(data) {
+        var e = { id: nextId(), name: data.name, badge: data.badge, shift: data.shift, active: true };
+        employees.push(e);
+        return e;
+      }
+      document.getElementById("quickAddForm").addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        var data = readQuickAdd(); if (!data) return;
+        if (apiOnline) {
+          apiFetch("/checkin", data).then(function (res) {
+            ev.target.reset();
+            if (isCheckinMode()) saveIdentity(res.employee);
+            toast(res.employee.name + " added and checked in at " + fmtTime(res.record.checkIn) + " (server time)");
+            return refreshFromServer();
+          }).catch(function (err) { toast(err.message || "Could not reach the shared log — try again"); });
+          return;
+        }
+        var e = addEmployee(data);
+        records.push({ id: nextId(), empId: e.id, inISO: new Date().toISOString(), outISO: null, note: "" });
+        ev.target.reset();
+        toast(e.name + " added and checked in at " + fmtTime(new Date().toISOString()));
+        renderAll();
+      });
+      document.getElementById("qaAddOnly").addEventListener("click", function () {
+        var data = readQuickAdd(); if (!data) return;
+        if (apiOnline) {
+          apiFetch("/employees", data).then(function (res) {
+            document.getElementById("quickAddForm").reset();
+            toast(res.employee.name + " added to the roster");
+            return refreshFromServer();
+          }).catch(function (err) { toast(err.message || "Could not reach the shared log — try again"); });
+          return;
+        }
+        var e = addEmployee(data);
+        document.getElementById("quickAddForm").reset();
+        toast(e.name + " added to the roster");
+        renderAll();
+      });
+
+      /* ---------------- Shift Log ---------------- */
+      var logDateInput = document.getElementById("logDate");
+      logDateInput.value = todayKey();
+      function shiftDay(delta) {
+        var d = new Date(logDateInput.value + "T12:00:00");
+        d.setDate(d.getDate() + delta);
+        logDateInput.value = dayKey(d.toISOString());
+        renderLog();
+      }
+      document.getElementById("dayPrev").addEventListener("click", function () { shiftDay(-1); });
+      document.getElementById("dayNext").addEventListener("click", function () { shiftDay(1); });
+      logDateInput.addEventListener("change", renderLog);
+
+      var editingId = null;
+      function renderLog() {
+        var key = logDateInput.value || todayKey();
+        var dayRecs = records.filter(function (r) { return dayKey(r.inISO) === key; })
+          .sort(function (a, b) { return a.inISO < b.inISO ? -1 : 1; });
+        var totalMs = 0, openCount = 0;
+        dayRecs.forEach(function (r) { totalMs += durMs(r); if (!r.outISO) openCount++; });
+        document.getElementById("daySummary").textContent = dayRecs.length
+          ? dayRecs.length + (dayRecs.length === 1 ? " shift" : " shifts") + " · " + fmtDur(totalMs) + " total" + (openCount ? " · " + openCount + " still on shift" : "")
+          : "";
+        var list = document.getElementById("dayList");
+        if (!dayRecs.length) {
+          list.innerHTML = '<p class="empty">No check-ins recorded on this date. Records from other days are still included in the CSV export.</p>';
+        } else {
+          list.innerHTML = dayRecs.map(function (r) {
+            var e = empById(r.empId);
+            var name = e ? e.name : "Former employee";
+            var html = '<div class="rec">' +
+              '<div class="r1"><span class="rname">' + esc(name) + '</span>' +
+              (r.outISO ? '<span class="chip done">Completed</span>' : '<span class="chip on">On shift</span>') +
+              '<span class="dur mono">' + fmtDur(durMs(r)) + '</span></div>' +
+              '<div class="times">In <b class="mono">' + fmtTime(r.inISO) + '</b> · Out <b class="mono">' + (r.outISO ? fmtTime(r.outISO) : "—") + '</b></div>' +
+              (r.note ? '<div class="note">Note: ' + esc(r.note) + '</div>' : '') +
+              '<div class="actions">' +
+                '<button class="btn small" data-edit="' + r.id + '">' + (editingId === r.id ? "Close editor" : "Fix times / add note") + '</button>' +
+                '<button class="btn small danger" data-del="' + r.id + '">Delete record</button>' +
+              '</div>';
+            if (editingId === r.id) {
+              html += '<div class="editbox">' +
+                '<div><label class="f" for="ei-' + r.id + '">Check-in</label><input type="datetime-local" id="ei-' + r.id + '" value="' + toLocalInput(r.inISO) + '" /></div>' +
+                '<div><label class="f" for="eo-' + r.id + '">Check-out (blank = still on shift)</label><input type="datetime-local" id="eo-' + r.id + '" value="' + (r.outISO ? toLocalInput(r.outISO) : "") + '" /></div>' +
+                '<div class="full"><label class="f" for="en-' + r.id + '">Note (kept in the log and the CSV)</label><textarea id="en-' + r.id + '" rows="2">' + esc(r.note) + '</textarea></div>' +
+                '<div class="full"><button class="btn btn-out small" data-save="' + r.id + '">Save correction</button></div>' +
+              '</div>';
+            }
+            return html + '</div>';
+          }).join("");
+        }
+        renderWeek();
+      }
+      function toLocalInput(iso) {
+        var d = new Date(iso);
+        return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) +
+          "T" + pad(d.getHours()) + ":" + pad(d.getMinutes());
+      }
+      document.getElementById("dayList").addEventListener("click", function (ev) {
+        var editBtn = ev.target.closest("button[data-edit]");
+        var delBtn = ev.target.closest("button[data-del]");
+        var saveBtn = ev.target.closest("button[data-save]");
+        if (editBtn) {
+          var id = parseInt(editBtn.getAttribute("data-edit"), 10);
+          editingId = editingId === id ? null : id;
+          renderLog();
+        } else if (delBtn) {
+          var did = parseInt(delBtn.getAttribute("data-del"), 10);
+          if (apiOnline) {
+            apiFetch("/records/delete", { id: did }).then(function () {
+              if (editingId === did) editingId = null;
+              toast("Record deleted");
+              return refreshFromServer();
+            }).catch(function (err) { toast(err.message || "Delete failed"); });
+            return;
+          }
+          records = records.filter(function (r) { return r.id !== did; });
+          if (editingId === did) editingId = null;
+          toast("Record deleted");
+          renderAll();
+        } else if (saveBtn) {
+          var sid = parseInt(saveBtn.getAttribute("data-save"), 10);
+          var rec = null;
+          records.forEach(function (r) { if (r.id === sid) rec = r; });
+          if (!rec) return;
+          var inVal = document.getElementById("ei-" + sid).value;
+          var outVal = document.getElementById("eo-" + sid).value;
+          var noteVal = document.getElementById("en-" + sid).value.trim();
+          if (!inVal) { toast("Check-in time is required"); return; }
+          var inD = new Date(inVal), outD = outVal ? new Date(outVal) : null;
+          if (outD && outD <= inD) { toast("Check-out must be after check-in"); return; }
+          if (apiOnline) {
+            apiFetch("/records/update", { id: sid, checkIn: inD.toISOString(), checkOut: outD ? outD.toISOString() : null, note: noteVal })
+              .then(function () { editingId = null; toast("Record updated — the correction is in the log and the export"); return refreshFromServer(); })
+              .catch(function (err) { toast(err.message || "Update failed"); });
+            return;
+          }
+          rec.inISO = inD.toISOString();
+          rec.outISO = outD ? outD.toISOString() : null;
+          rec.note = noteVal;
+          editingId = null;
+          toast("Record updated — the correction is in the log and the export");
+          renderAll();
+        }
+      });
+
+      /* ---------------- Weekly hours ---------------- */
+      function weekStart(d) {
+        var x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+        var dow = (x.getDay() + 6) % 7; // Monday = 0
+        x.setDate(x.getDate() - dow);
+        x.setHours(0, 0, 0, 0);
+        return x;
+      }
+      function weekTotals(anchorDate) {
+        var start = weekStart(anchorDate), end = new Date(start); end.setDate(end.getDate() + 7);
+        var totals = {};
+        records.forEach(function (r) {
+          var t = new Date(r.inISO);
+          if (t >= start && t < end) {
+            if (!totals[r.empId]) totals[r.empId] = { ms: 0, shifts: 0 };
+            totals[r.empId].ms += durMs(r);
+            totals[r.empId].shifts++;
+          }
+        });
+        return { start: start, end: end, totals: totals };
+      }
+      function renderWeek() {
+        var w = weekTotals(new Date());
+        document.getElementById("weekLabel").textContent =
+          "Week of " + w.start.toLocaleDateString(undefined, { month: "long", day: "numeric" }) +
+          " – " + new Date(w.end.getTime() - 86400000).toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" }) +
+          " (Monday–Sunday).";
+        var rows = employees.map(function (e) {
+          var t = w.totals[e.id] || { ms: 0, shifts: 0 };
+          return { e: e, ms: t.ms, shifts: t.shifts };
+        }).sort(function (a, b) { return b.ms - a.ms; });
+        var max = rows.length ? rows[0].ms : 0;
+        document.getElementById("weekList").innerHTML = rows.map(function (row) {
+          var pct = max > 0 ? Math.round(row.ms / max * 100) : 0;
+          return '<div class="wrow"><div class="wname">' + esc(row.e.name) +
+            '<small>' + row.shifts + (row.shifts === 1 ? " shift" : " shifts") + ' this week</small>' +
+            '<div class="wbar"><i style="width:' + pct + '%"></i></div></div>' +
+            '<div class="whours mono">' + fmtDur(row.ms) + '</div></div>';
+        }).join("");
+      }
+
+      /* ---------------- Roster ---------------- */
+      function renderRoster() {
+        var list = document.getElementById("rosterList");
+        if (!employees.length) {
+          list.innerHTML = '<p class="empty">The roster is empty — add the first employee with the form.</p>';
+          return;
+        }
+        list.innerHTML = employees.map(function (e) {
+          var openRec = openRecordFor(e.id);
+          return '<div class="person">' +
+            '<div class="avatar' + (openRec ? " on" : "") + '">' + esc(initials(e.name)) + '</div>' +
+            '<div class="who"><div class="name">' + esc(e.name) + ' ' +
+              (e.active ? (openRec ? '<span class="chip on">On shift</span>' : '<span class="chip off">Active</span>') : '<span class="chip done">Deactivated</span>') + '</div>' +
+            '<div class="meta">Badge <span class="mono">' + esc(e.badge || "—") + '</span> · ' + esc(e.shift) + '</div></div>' +
+            '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+              '<button class="btn small" data-toggle="' + e.id + '">' + (e.active ? "Deactivate" : "Reactivate") + '</button>' +
+              '<button class="btn small danger" data-remove="' + e.id + '">Remove</button>' +
+            '</div></div>';
+        }).join("");
+      }
+      document.getElementById("rosterList").addEventListener("click", function (ev) {
+        var t = ev.target.closest("button[data-toggle]");
+        var rm = ev.target.closest("button[data-remove]");
+        if (t) {
+          var e = empById(parseInt(t.getAttribute("data-toggle"), 10));
+          if (e && apiOnline) {
+            apiFetch("/employees/update", { id: e.id, active: !e.active }).then(function () {
+              toast(e.name + (e.active ? " deactivated" : " reactivated"));
+              return refreshFromServer();
+            }).catch(function (err) { toast(err.message || "Update failed"); });
+            return;
+          }
+          if (e) { e.active = !e.active; toast(e.name + (e.active ? " reactivated" : " deactivated")); renderAll(); }
+        } else if (rm) {
+          var id = parseInt(rm.getAttribute("data-remove"), 10);
+          var emp = empById(id);
+          if (apiOnline) {
+            apiFetch("/employees/delete", { id: id }).then(function () {
+              toast((emp ? emp.name : "Employee") + " removed from the roster (past records stay in the log)");
+              return refreshFromServer();
+            }).catch(function (err) { toast(err.message || "Remove failed"); });
+            return;
+          }
+          employees = employees.filter(function (x) { return x.id !== id; });
+          toast((emp ? emp.name : "Employee") + " removed from the roster (past records stay in the log)");
+          renderAll();
+        }
+      });
+      document.getElementById("rosterAddForm").addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        var name = document.getElementById("raName").value.trim();
+        if (!name) return;
+        var data2 = {
+          name: name,
+          badge: document.getElementById("raBadge").value.trim(),
+          shift: document.getElementById("raShift").value
+        };
+        if (apiOnline) {
+          apiFetch("/employees", data2).then(function () {
+            ev.target.reset();
+            toast(name + " added to the roster");
+            return refreshFromServer();
+          }).catch(function (err) { toast(err.message || "Could not reach the shared log — try again"); });
+          return;
+        }
+        addEmployee(data2);
+        ev.target.reset();
+        toast(name + " added to the roster");
+        renderAll();
+      });
+
+      /* ---------------- CSV EXPORT ---------------- */
+      function csvCell(v) {
+        var s = String(v == null ? "" : v);
+        if (/[",\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+        return s;
+      }
+      function csvRow(cells) { return cells.map(csvCell).join(","); }
+
+      function buildCsv() {
+        var lines = [];
+        lines.push(csvRow(["Adecco at J.Crew — Shift Check-In Export"]));
+        lines.push(csvRow(["Exported", new Date().toLocaleString()]));
+        lines.push("");
+
+        lines.push(csvRow(["EMPLOYEE ROSTER"]));
+        lines.push(csvRow(["Employee Name", "Employee ID / Badge", "Shift", "Status"]));
+        employees.forEach(function (e) {
+          lines.push(csvRow([e.name, e.badge || "", e.shift, e.active ? "Active" : "Deactivated"]));
+        });
+        lines.push("");
+
+        lines.push(csvRow(["CHECK-IN / CHECK-OUT RECORDS"]));
+        lines.push(csvRow(["Employee Name", "Employee ID / Badge", "Date", "Check-In Time", "Check-Out Time", "Duration (hours)", "Duration", "Status", "Notes"]));
+        var sorted = records.slice().sort(function (a, b) { return a.inISO < b.inISO ? -1 : 1; });
+        sorted.forEach(function (r) {
+          var e = empById(r.empId);
+          var hours = (durMs(r) / 3600000).toFixed(2);
+          lines.push(csvRow([
+            e ? e.name : "Former employee",
+            e ? (e.badge || "") : "",
+            fmtDate(r.inISO),
+            fmtTime(r.inISO),
+            r.outISO ? fmtTime(r.outISO) : "",
+            r.outISO ? hours : "",
+            fmtDur(durMs(r)),
+            r.outISO ? "Completed" : "On shift (still checked in)",
+            r.note || ""
+          ]));
+        });
+        lines.push("");
+
+        lines.push(csvRow(["WEEKLY HOURS TOTALS"]));
+        lines.push(csvRow(["Employee Name", "Employee ID / Badge", "Week Starting (Monday)", "Shifts", "Total Hours"]));
+        var weeks = {};
+        records.forEach(function (r) {
+          var ws = weekStart(new Date(r.inISO));
+          var k = dayKey(ws.toISOString());
+          if (!weeks[k]) weeks[k] = { start: ws, byEmp: {} };
+          if (!weeks[k].byEmp[r.empId]) weeks[k].byEmp[r.empId] = { ms: 0, shifts: 0 };
+          weeks[k].byEmp[r.empId].ms += durMs(r);
+          weeks[k].byEmp[r.empId].shifts++;
+        });
+        Object.keys(weeks).sort().forEach(function (k) {
+          var wk = weeks[k];
+          employees.forEach(function (e) {
+            var t = wk.byEmp[e.id];
+            if (!t) return;
+            lines.push(csvRow([
+              e.name, e.badge || "",
+              wk.start.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }),
+              t.shifts, (t.ms / 3600000).toFixed(2)
+            ]));
+          });
+        });
+        return lines.join("\r\n");
+      }
+
+      function exportCsv() {
+        if (apiOnline && !isCheckinMode()) {
+          // Manager-only, enforced server-side: the export request carries
+          // the manager token; a 401 bounces back to the lock screen.
+          var headers = {};
+          if (mgrToken) headers["Authorization"] = "Bearer " + mgrToken;
+          fetch("/api/export.csv", { headers: headers }).then(function (r) {
+            if (r.status === 401) { onUnauthorized(); throw new Error("Manager sign-in required to export"); }
+            if (!r.ok) throw new Error("Export failed (API " + r.status + ")");
+            return r.blob();
+          }).then(function (blob) {
+            var url = URL.createObjectURL(blob);
+            var a = document.createElement("a");
+            a.href = url;
+            a.download = "adecco-jcrew-checkin-export-" + todayKey() + ".csv";
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+            toast("Spreadsheet downloaded — the full shared log: roster, every check-in record, and weekly hours");
+          }).catch(function (err) { toast(err.message || "Export failed"); });
+          return;
+        }
+        var csv = buildCsv();
+        var blob = new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = "adecco-jcrew-checkin-export-" + todayKey() + ".csv";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+        toast("Spreadsheet downloaded — roster, " + records.length + " check-in records, and weekly hours included");
+      }
+      document.getElementById("btnExportHead").addEventListener("click", exportCsv);
+      document.getElementById("btnExportLog").addEventListener("click", exportCsv);
+
+      /* ---------------- QR Poster + Check-in deep link ---------------- */
+      // The QR NEVER encodes whatever address this page happens to be open in.
+      // It encodes a check-in deep link: base URL + ?checkin=1, so scanning
+      // lands employees straight on Check In / Out (see check-in mode below),
+      // not on the manager console. Default base is the fixed public share
+      // link; a manager can swap in their Netlify URL in the poster tab and
+      // the QR re-points to <netlify-url>/?checkin=1.
+      var PUBLIC_URL = "https://muse.ai/s/adecco-j-crew-check-in-demo-xke6xg4xl2yxyxxe/iO0hBRpYERLXuUe7O6oNEVtVAgjSGqbaXaC0cQkU2pc";
+      var qrBaseUrl = PUBLIC_URL;
+      function checkinUrlFor(base) {
+        var b = String(base || "").trim();
+        if (!b) b = PUBLIC_URL;
+        if (b.indexOf("?checkin=1") !== -1 || b.indexOf("&checkin=1") !== -1) return b;
+        return b + (b.indexOf("?") === -1 ? "?checkin=1" : "&checkin=1");
+      }
+      function currentCheckinUrl() { return checkinUrlFor(qrBaseUrl); }
+      function drawQr() {
+        var box = document.getElementById("qrbox");
+        var text = currentCheckinUrl();
+        var linkEl = document.getElementById("posterLink");
+        if (linkEl) linkEl.textContent = text.replace(/^https?:\/\//, "");
+        var curEl = document.getElementById("qrCurrentUrl");
+        if (curEl) curEl.textContent = text;
+        try {
+          var qr = qrcode(0, "M");
+          qr.addData(text);
+          qr.make();
+          box.innerHTML = qr.createImgTag(6, 12);
+          var img = box.querySelector("img");
+          if (img) { img.alt = "QR code linking straight to the employee check-in page"; }
+        } catch (err) {
+          box.innerHTML = '<p style="line-height:1.4;font-size:14px;color:#54657c;padding:12px;max-width:200px">QR code could not be generated in this browser — open this page in Chrome or Safari and tap Regenerate.</p>';
+        }
+      }
+      var applyBtn = document.getElementById("btnApplyNetlify");
+      if (applyBtn) applyBtn.addEventListener("click", function () {
+        var v = document.getElementById("netlifyUrl").value.trim();
+        if (!v) { toast("Paste your Netlify URL first — e.g. https://your-site.netlify.app"); return; }
+        if (!/^https?:\/\//i.test(v)) v = "https://" + v;
+        qrBaseUrl = v.replace(/\/+$/, "");
+        drawQr();
+        toast("QR now points to your Netlify check-in page — re-print the poster");
+      });
+      var resetBtn = document.getElementById("btnResetQrUrl");
+      if (resetBtn) resetBtn.addEventListener("click", function () {
+        qrBaseUrl = PUBLIC_URL;
+        document.getElementById("netlifyUrl").value = "";
+        drawQr();
+        toast("QR reset to the Muse share check-in link");
+      });
+      var dlHtmlBtn = document.getElementById("btnDownloadHtml");
+      if (dlHtmlBtn) dlHtmlBtn.addEventListener("click", function () {
+        var html = "<!doctype html>\n" + document.documentElement.outerHTML;
+        var blob = new Blob([html], { type: "text/html;charset=utf-8" });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url; a.download = "index.html";
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+        toast("index.html downloaded — drag it onto app.netlify.com/drop to host it");
+      });
+
+      /* ---------------- Check-in mode (?checkin=1) ---------------- */
+      (function applyCheckinMode() {
+        var params = new URLSearchParams(window.location.search || "");
+        var isCheckin = params.get("checkin") === "1" || params.get("view") === "checkin" || window.location.hash === "#checkin";
+        if (!isCheckin) return;
+        document.body.classList.add("checkin-mode");
+        document.title = "Check In — Adecco at J.Crew";
+        // Force the Station / Check In panel, hide manager tabs visually via CSS
+        tabBtns.forEach(function (b) { b.setAttribute("aria-selected", b.getAttribute("data-tab") === "station" ? "true" : "false"); });
+        document.querySelectorAll("section.panel").forEach(function (p) { p.classList.remove("active"); });
+        var st = document.getElementById("panel-station");
+        if (st) st.classList.add("active");
+        var card = document.getElementById("checkinCard");
+        if (card) setTimeout(function () { card.scrollIntoView({ block: "start" }); }, 60);
+      })();
+      document.getElementById("btnRegenQr").addEventListener("click", function () { drawQr(); toast("QR code regenerated"); });
+      document.getElementById("btnDownloadQr").addEventListener("click", function () {
+        var img = document.querySelector("#qrbox img");
+        if (!img) { toast("Generate the QR code first, then download it"); return; }
+        var a = document.createElement("a");
+        a.href = img.src;
+        a.download = "adecco-jcrew-checkin-qr.gif";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        toast("QR code image downloaded — ready to drop into a poster");
+      });
+      drawQr();
+
+      /* ---------------- Demo controls ---------------- */
+      document.getElementById("btnClearDemo").addEventListener("click", function () {
+        if (apiOnline) {
+          var chain = Promise.resolve();
+          records.slice().forEach(function (r) { chain = chain.then(function () { return apiFetch("/records/delete", { id: r.id }); }); });
+          employees.slice().forEach(function (e) { chain = chain.then(function () { return apiFetch("/employees/delete", { id: e.id }); }); });
+          chain.then(function () { editingId = null; toast("Shared log cleared — the console is empty and ready for real entries"); return refreshFromServer(); })
+               .catch(function (err) { toast(err.message || "Clear failed"); });
+          return;
+        }
+        employees = [];
+        records = [];
+        editingId = null;
+        toast("Sample data cleared — the console is empty and ready for real entries");
+        renderAll();
+      });
+
+      /* ---------------- Identity card handlers ---------------- */
+      document.getElementById("idPickList").addEventListener("click", function (ev) {
+        var b = ev.target.closest("button[data-pick]");
+        if (!b) return;
+        var e = empById(parseInt(b.getAttribute("data-pick"), 10));
+        if (!e) return;
+        saveIdentity(e);
+        toast("This phone will remember you, " + e.name + " — next time it's one tap");
+        renderIdentity();
+      });
+      document.getElementById("idSwitch").addEventListener("click", function () {
+        clearIdentity();
+        document.getElementById("idConfirm").textContent = "";
+        renderIdentity();
+      });
+      document.getElementById("idFirstSave").addEventListener("click", function () {
+        var name = document.getElementById("idFirstName").value.trim();
+        if (!name) { document.getElementById("idFirstName").focus(); return; }
+        var data = { name: name, badge: document.getElementById("idFirstBadge").value.trim(), shift: document.getElementById("idFirstShift").value };
+        if (apiOnline) {
+          apiFetch("/register", data).then(function (res) {
+            saveIdentity(res.employee);
+            toast("This phone will remember you, " + res.employee.name);
+            return refreshFromServer();
+          }).catch(function (err) { toast(err.message || "Could not save — try again"); });
+          return;
+        }
+        var e = addEmployee(data);
+        saveIdentity(e);
+        renderAll();
+        renderIdentity();
+      });
+      document.getElementById("idBigAction").addEventListener("click", function () {
+        var idn = loadIdentity(); if (!idn) return;
+        var emp = empById(idn.employeeId);
+        var confirmEl = document.getElementById("idConfirm");
+        function showConfirm(rec, isOut) {
+          var when = fmtDate(isOut ? rec.outISO || rec.checkOut : rec.inISO || rec.checkIn) + " at " + fmtTime(isOut ? rec.outISO || rec.checkOut : rec.inISO || rec.checkIn);
+          confirmEl.textContent = isOut
+            ? "✓ " + (emp ? emp.name : idn.name) + " — checked OUT on " + when + " · shift " + fmtDur(durMs({ inISO: rec.inISO || rec.checkIn, outISO: rec.outISO || rec.checkOut })) + ". You're clocked out."
+            : "✓ " + (emp ? emp.name : idn.name) + " — checked IN on " + when + ". You're on shift now.";
+        }
+        if (apiOnline && emp) {
+          var open = openRecordFor(emp.id);
+          var p = open ? apiFetch("/checkout", { employeeId: emp.id }) : apiFetch("/checkin", { employeeId: emp.id });
+          p.then(function (res) {
+            var r = res.record;
+            showConfirm({ inISO: r.checkIn, outISO: r.checkOut }, !!open);
+            return refreshFromServer().then(function () { renderIdentity(); showConfirm({ inISO: r.checkIn, outISO: r.checkOut }, !!open); });
+          }).catch(function (err) { toast(err.message || "Could not reach the shared log — try again"); });
+          return;
+        }
+        if (!emp) { toast("We couldn't find you on the roster — tap Switch person and pick your name again"); return; }
+        var openRec = openRecordFor(emp.id);
+        if (openRec) { openRec.outISO = new Date().toISOString(); showConfirm(openRec, true); }
+        else { var nr = { id: nextId(), empId: emp.id, inISO: new Date().toISOString(), outISO: null, note: "" }; records.push(nr); showConfirm(nr, false); }
+        renderAll();
+        renderIdentity();
+        showConfirm(openRec || nr, !!openRec);
+      });
+
+      /* ---------------- Manager gate handlers ---------------- */
+      document.getElementById("gateSetupForm").addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        var errEl = document.getElementById("gateSetupErr");
+        var p1 = document.getElementById("pinNew").value;
+        var p2 = document.getElementById("pinNew2").value;
+        if (p1.length < 4) { errEl.textContent = "PIN must be at least 4 characters."; return; }
+        if (p1 !== p2) { errEl.textContent = "The two PINs don't match — try again."; return; }
+        apiFetch("/manager/setup", { pin: p1 }, { noBounce: true }).then(function (res) {
+          mgrPinSet = true;
+          setMgrToken(res.token);
+          hideGate();
+          toast("Manager PIN created — you're signed in as the manager");
+          refreshFromServer();
+        }).catch(function (err) { errEl.textContent = err.message || "Could not create the PIN — try again"; });
+      });
+      document.getElementById("gateLoginForm").addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        var errEl = document.getElementById("gateLoginErr");
+        var pin = document.getElementById("pinEntry").value;
+        apiFetch("/manager/login", { pin: pin }, { noBounce: true }).then(function (res) {
+          setMgrToken(res.token);
+          document.getElementById("pinEntry").value = "";
+          errEl.textContent = "";
+          hideGate();
+          toast("Manager console unlocked");
+          refreshFromServer();
+        }).catch(function (err) { errEl.textContent = err.status === 401 ? "Wrong PIN — try again." : (err.message || "Sign-in failed — try again"); });
+      });
+      document.getElementById("btnMgrLogout").addEventListener("click", function () {
+        var done = function () { setMgrToken(null); window.location.reload(); };
+        if (apiOnline) apiFetch("/manager/logout", {}, { noBounce: true }).then(done).catch(done);
+        else done();
+      });
+
+      function renderAll() { renderStation(); renderLog(); renderRoster(); }
+      renderAll();
+      renderIdentity();
+      // Connect to the shared backend (if this page is hosted with one).
+      // Manager view: the PIN gate comes first — nothing of the list, log,
+      // roster, or export is shown until the manager signs in.
+      // Employee view: roster + own status only. No backend reachable:
+      // the original in-browser session behavior, untouched.
+      bootApi();
+    })();
+    </script>
+  </body>
+</html>
