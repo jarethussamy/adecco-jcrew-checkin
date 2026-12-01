@@ -359,6 +359,7 @@
         <button role="tab" id="tab-station" aria-selected="true" data-tab="station">Check In / Out<span class="count" id="onShiftCount" hidden>0</span></button>
         <button role="tab" id="tab-log" aria-selected="false" data-tab="log">Shift Log</button>
         <button role="tab" id="tab-roster" aria-selected="false" data-tab="roster">Roster</button>
+        <button role="tab" id="tab-pin" aria-selected="false" data-tab="pin">Manager PIN</button>
         <button role="tab" id="tab-poster" aria-selected="false" data-tab="poster">QR Poster + Netlify</button>
       </nav>
 
@@ -444,27 +445,7 @@
             </button>
           </div>
 
-          <div class="card manager-only" style="margin-bottom:16px">
-            <h2>Manager PIN</h2>
-            <p class="sub">This PIN is the only lock on the manager console, the employee list and the CSV export. Change it here any time — you’ll need the current PIN to do it. Changing the PIN signs out every other device; this one stays signed in.</p>
-            <form class="addform" id="pinChangeForm" autocomplete="off" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr))">
-              <div>
-                <label class="f" for="pinCurrent">Current PIN</label>
-                <input type="password" id="pinCurrent" inputmode="numeric" autocomplete="current-password" />
-              </div>
-              <div>
-                <label class="f" for="pinNew">New PIN</label>
-                <input type="password" id="pinNew" inputmode="numeric" autocomplete="new-password" />
-              </div>
-              <div>
-                <label class="f" for="pinConfirm">New PIN again</label>
-                <input type="password" id="pinConfirm" inputmode="numeric" autocomplete="new-password" />
-              </div>
-              <div>
-                <button class="btn btn-in" type="submit" style="width:100%">Change PIN</button>
-              </div>
-            </form>
-          </div>
+          <p class="sub manager-only" style="margin:0 0 14px">Looking to change the manager PIN? Use the <strong>Manager PIN</strong> tab at the top of this page.</p>
 
           <div class="grid2">
             <div class="card">
@@ -522,6 +503,32 @@
               </form>
             </div>
           </div>
+        </section>
+
+        <!-- ============ MANAGER PIN ============ -->
+        <section class="panel" id="panel-pin" role="tabpanel" aria-labelledby="tab-pin">
+          <div class="card manager-only" style="max-width:640px">
+            <h2>Manager PIN</h2>
+            <p class="sub">This PIN is the only lock on the manager console, the employee list and the CSV export. Change it here any time — you’ll need the current PIN to do it. Changing the PIN signs out every other device; this one stays signed in.</p>
+            <form class="addform" id="pinChangeForm" autocomplete="off" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr))">
+              <div>
+                <label class="f" for="pinCurrent">Current PIN</label>
+                <input type="password" id="pinCurrent" inputmode="numeric" autocomplete="current-password" />
+              </div>
+              <div>
+                <label class="f" for="pinNew">New PIN</label>
+                <input type="password" id="pinNew" inputmode="numeric" autocomplete="new-password" />
+              </div>
+              <div>
+                <label class="f" for="pinConfirm">New PIN again</label>
+                <input type="password" id="pinConfirm" inputmode="numeric" autocomplete="new-password" />
+              </div>
+              <div>
+                <button class="btn btn-in" type="submit" style="width:100%">Change PIN</button>
+              </div>
+            </form>
+          </div>
+
         </section>
 
         <!-- ============ QR POSTER ============ -->
