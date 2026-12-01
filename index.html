@@ -643,9 +643,16 @@
       try { mgrToken = sessionStorage.getItem("adecco-manager-token") || null; } catch (e) {}
       var mgrPinSet = false;
       var mgrAuthed = false;
+      // When the current token was issued. Netlify's database can take a
+      // few seconds to make a just-created session visible to later
+      // requests, so a 401 in the first moments after sign-in is usually
+      // sync lag, not a dead session — apiFetch retries instead of
+      // bouncing to the lock screen during that window.
+      var mgrLoginAt = 0;
       function setMgrToken(t) {
         mgrToken = t || null;
         mgrAuthed = !!mgrToken;
+        if (mgrToken) mgrLoginAt = Date.now();
         try {
           if (mgrToken) sessionStorage.setItem("adecco-manager-token", mgrToken);
           else sessionStorage.removeItem("adecco-manager-token");
@@ -681,20 +688,31 @@
 
       function apiFetch(path, body, opts2) {
         opts2 = opts2 || {};
-        var opts = { method: body ? "POST" : "GET", headers: { "Content-Type": "application/json" } };
-        if (mgrToken) opts.headers["Authorization"] = "Bearer " + mgrToken;
-        if (body) opts.body = JSON.stringify(body);
-        return fetch("/api" + path, opts).then(function (r) {
-          return r.json().catch(function () { return {}; }).then(function (j) {
-            if (!r.ok) {
-              var e = new Error(j.error || ("API " + r.status));
-              e.status = r.status;
-              if (r.status === 401 && !opts2.noBounce) onUnauthorized();
-              throw e;
-            }
-            return j;
+        var attempt = 0;
+        function tryOnce() {
+          var opts = { method: body ? "POST" : "GET", headers: { "Content-Type": "application/json" } };
+          if (mgrToken) opts.headers["Authorization"] = "Bearer " + mgrToken;
+          if (body) opts.body = JSON.stringify(body);
+          return fetch("/api" + path, opts).then(function (r) {
+            return r.json().catch(function () { return {}; }).then(function (j) {
+              if (!r.ok) {
+                var e = new Error(j.error || ("API " + r.status));
+                e.status = r.status;
+                // Fresh-login grace: retry a 401 for up to ~2 minutes
+                // after sign-in before treating it as a real logout.
+                if (r.status === 401 && !opts2.noBounce && mgrToken && Date.now() - mgrLoginAt < 120000 && attempt < 4) {
+                  attempt++;
+                  var wait = [1500, 3000, 5000, 8000][attempt - 1] || 8000;
+                  return new Promise(function (res) { setTimeout(res, wait); }).then(tryOnce);
+                }
+                if (r.status === 401 && !opts2.noBounce) onUnauthorized();
+                throw e;
+              }
+              return j;
+            });
           });
-        });
+        }
+        return tryOnce();
       }
       function mapApiState(st) {
         employees = (st.employees || []).map(function (e) {
@@ -1325,7 +1343,15 @@
           // the manager token; a 401 bounces back to the lock screen.
           var headers = {};
           if (mgrToken) headers["Authorization"] = "Bearer " + mgrToken;
-          fetch("/api/export.csv", { headers: headers }).then(function (r) {
+          var doExport = function () { return fetch("/api/export.csv", { headers: headers }); };
+          doExport().then(function (r) {
+            // Same fresh-login lag guard as apiFetch: one delayed retry
+            // before bouncing to the lock screen.
+            if (r.status === 401 && mgrToken && Date.now() - mgrLoginAt < 120000) {
+              return new Promise(function (res) { setTimeout(res, 3000); }).then(doExport);
+            }
+            return r;
+          }).then(function (r) {
             if (r.status === 401) { onUnauthorized(); throw new Error("Manager sign-in required to export"); }
             if (!r.ok) throw new Error("Export failed (API " + r.status + ")");
             return r.blob();

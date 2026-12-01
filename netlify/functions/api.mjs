@@ -16,9 +16,13 @@ export default async function handler(req) {
     try { body = await req.json(); } catch { body = {}; }
   }
 
-  const blobs = getStore("adecco-checkin");
+  // Strong consistency: with the default (eventual) reads, a manager
+  // session written by the login call could stay invisible to the next
+  // request for up to a minute, so the console bounced straight back to
+  // the PIN screen. Strong reads make a fresh login visible immediately.
+  const blobs = getStore({ name: "adecco-checkin", consistency: "strong" });
   let db = null;
-  try { db = await blobs.get("db", { type: "json" }); } catch { db = null; }
+  try { db = await blobs.get("db", { type: "json", consistency: "strong" }); } catch { db = null; }
   const store = {
     data: normalizeDb(db || emptyDb()),
     async persist() { await blobs.setJSON("db", store.data); },
