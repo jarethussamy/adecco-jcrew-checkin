@@ -442,6 +442,28 @@
             </button>
           </div>
 
+          <div class="card manager-only" style="margin-bottom:16px">
+            <h2>Manager PIN</h2>
+            <p class="sub">This PIN is the only lock on the manager console, the employee list and the CSV export. Change it here any time — you’ll need the current PIN to do it. Changing the PIN signs out every other device; this one stays signed in.</p>
+            <form class="addform" id="pinChangeForm" autocomplete="off" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr))">
+              <div>
+                <label class="f" for="pinCurrent">Current PIN</label>
+                <input type="password" id="pinCurrent" inputmode="numeric" autocomplete="current-password" />
+              </div>
+              <div>
+                <label class="f" for="pinNew">New PIN</label>
+                <input type="password" id="pinNew" inputmode="numeric" autocomplete="new-password" />
+              </div>
+              <div>
+                <label class="f" for="pinConfirm">New PIN again</label>
+                <input type="password" id="pinConfirm" inputmode="numeric" autocomplete="new-password" />
+              </div>
+              <div>
+                <button class="btn btn-in" type="submit" style="width:100%">Change PIN</button>
+              </div>
+            </form>
+          </div>
+
           <div class="grid2">
             <div class="card">
               <h2>Records by day</h2>
@@ -1521,6 +1543,22 @@
         }).catch(function (err) { errEl.textContent = err.status === 401 ? "Wrong PIN — try again." : (err.message || "Sign-in failed — try again"); });
       });
       document.getElementById("btnMgrLogout").addEventListener("click", function () {
+        var pinForm = document.getElementById("pinChangeForm");
+        if (pinForm) pinForm.addEventListener("submit", function (ev) {
+          ev.preventDefault();
+          var cur = document.getElementById("pinCurrent").value;
+          var nw = document.getElementById("pinNew").value;
+          var cf = document.getElementById("pinConfirm").value;
+          if (!cur || !nw) { toast("Enter the current PIN and a new PIN"); return; }
+          if (nw.length < 4) { toast("New PIN must be at least 4 characters"); return; }
+          if (nw !== cf) { toast("The new PINs don’t match — try again"); return; }
+          if (nw === cur) { toast("That’s the same as the current PIN"); return; }
+          apiFetch("/manager/change-pin", { currentPin: cur, newPin: nw }, { noBounce: true }).then(function (res) {
+            if (res && res.token) setMgrToken(res.token);
+            ev.target.reset();
+            toast("Manager PIN changed — use the new PIN next time you sign in");
+          }).catch(function (err) { toast(err.message || "PIN change failed — try again"); });
+        });
         var done = function () { setMgrToken(null); window.location.reload(); };
         if (apiOnline) apiFetch("/manager/logout", {}, { noBounce: true }).then(done).catch(done);
         else done();
