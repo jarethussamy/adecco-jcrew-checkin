@@ -9,7 +9,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <link rel="icon" href="data:," />
-    <title>Adecco at J.Crew — Check-In Demo</title>
+    <title>Adecco at J.Crew — Shift Check-In</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -304,7 +304,7 @@
         <div class="brandrow">
           <div class="brand">
             <div class="co">Adecco <span class="x">at</span> J.Crew</div>
-            <h1>Shift Check-In<span class="demo-pill">Demo</span></h1>
+            <h1>Shift Check-In</h1>
             <p>Scan the poster QR and you land right here — tap your name to check in before your shift and check out after it. Every tap stamps the exact date and time.</p>
           </div>
           <div class="headside">
@@ -350,12 +350,6 @@
     </div>
 
     <div class="wrap">
-      <div class="demo-note manager-only" role="note">
-        <span><strong>Demo copy for review.</strong> It opens with sample employees and sample shifts so every feature — including the full CSV export — can be tried right away.</span>
-        <span class="spacer"></span>
-        <button class="linkbtn" id="btnClearDemo" type="button">Clear sample data &amp; start empty</button>
-      </div>
-
       <div class="checkin-banner" role="note" aria-label="Employee check-in">
         <h2>You're in the right place — check in here</h2>
         <p>Find your name below and tap <strong>Check In</strong> when you arrive. Tap <strong>Check Out</strong> before you leave. Your date &amp; time are logged automatically — no sign-in, no password. &nbsp;<a class="manager-link" href="?" id="exitCheckinMode">Manager view →</a></p>
@@ -518,6 +512,7 @@
                 <li>Point your phone camera at the code — it goes <strong>straight to Check In</strong>, not the manager console.</li>
                 <li>Find your name, tap <strong>Check In</strong> when you arrive.</li>
                 <li>Scan again and tap <strong>Check Out</strong> before you leave — your date, time, and hours are logged automatically.</li>
+                <li><strong>Check in only for yourself</strong> — never tap for a coworker.</li>
               </ol>
               <div class="pfoot">Adecco staffing at J.Crew · Keep this posted at the shift entrance</div>
             </div>
@@ -530,31 +525,21 @@
             </p>
 
             <div class="card netlify-card">
-              <h3>Host it on Netlify — so the QR has its own public address</h3>
-              <p class="sub" style="margin-bottom:0">Right now the QR uses the Muse share link. For a permanent poster, host this same page on Netlify and point the QR at your Netlify address instead. Employees will still land straight on check-in.</p>
-              <ol>
-                <li><b>Download this page</b> with the button below — you get a single <span class="mono">index.html</span> file.</li>
-                <li>Go to <b>app.netlify.com/drop</b>, drag that file (or a folder containing it) onto the page. Netlify gives you a live URL like <span class="mono">https://adecco-jcrew-checkin.netlify.app</span> in seconds — no server needed.</li>
-                <li><b>Paste that Netlify URL below</b> and tap Update QR. The poster and QR instantly switch to <span class="mono">your-site.netlify.app/?checkin=1</span>.</li>
-                <li>Re-print the poster from this tab and post it at the entrance. Test it with a second phone before the shift.</li>
-              </ol>
-              <label class="f" for="netlifyUrl">Your Netlify site URL</label>
+              <h3>Site address — where the QR poster points</h3>
+              <p class="sub" style="margin-bottom:0">The QR code on the poster points to this site's check-in link, printed above. If the site address ever changes, paste the new address below and tap Update QR — then re-print the poster. Employees always land straight on check-in.</p>
+              <label class="f" for="netlifyUrl">Site URL</label>
               <div class="url-row">
-                <input type="text" id="netlifyUrl" placeholder="https://your-site.netlify.app" autocomplete="off" inputmode="url" />
+                <input type="text" id="netlifyUrl" value="https://lucky-sherbet-b357b7.netlify.app" placeholder="https://your-site.netlify.app" autocomplete="off" inputmode="url" />
                 <button class="btn btn-out" id="btnApplyNetlify" type="button">Update QR to this site</button>
-                <button class="btn" id="btnResetQrUrl" type="button">Reset to Muse link</button>
+                <button class="btn" id="btnResetQrUrl" type="button">Reset to this site</button>
               </div>
               <p class="url-current">QR currently points to:<br /><span class="mono" id="qrCurrentUrl"></span></p>
-              <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
-                <button class="btn btn-in" id="btnDownloadHtml" type="button">Download index.html for Netlify</button>
-              </div>
-              <p class="sub" style="margin:10px 0 0;font-size:13.5px">Note for the manager: this package now INCLUDES the shared backend — a Netlify Function + Netlify Blobs database (and a local server.mjs twin). Host the whole backend package (not just this one file) and every phone posts to the same shared log; the Shift Log and CSV export then show all phones' check-ins. See README.md in the package. The list, log, roster, and CSV export are locked behind a manager PIN that only the manager knows — employees checking in never see them, and the server refuses the list and the export without the manager sign-in.</p>
             </div>
           </div>
         </section>
       </main>
 
-      <footer>Adecco at J.Crew — shift check-in demo · Scanning the poster QR opens this page in check-in mode (<span class="mono">?checkin=1</span>) · Ready to host as a single file on Netlify Drop · With the backend package hosted (Netlify Functions + Blobs), records save to ONE shared log for every phone and download in full with the Export CSV button; without the backend they live in this browser session.</footer>
+      <footer>Adecco at J.Crew — shift check-in · Scanning the poster QR opens this page in check-in mode (<span class="mono">?checkin=1</span>) · Every check-in saves to one shared log that the manager reviews and exports as a spreadsheet.</footer>
     </div>
 
     <div id="toast" role="status" aria-live="polite"></div>
@@ -586,37 +571,11 @@
         return best;
       }
 
-      /* ---------------- Demo seed data (relative to today) ---------------- */
-      function at(dayOffset, h, m) {
-        var d = new Date();
-        d.setDate(d.getDate() + dayOffset);
-        d.setHours(h, m, 0, 0);
-        return d.toISOString();
-      }
-      function seed() {
-        employees = [
-          { id: nextId(), name: "Maria Gonzalez", badge: "A-1042", shift: "Evening · 4:00 PM – 12:00 AM", active: true },
-          { id: nextId(), name: "James Carter", badge: "A-1077", shift: "Evening · 4:00 PM – 12:00 AM", active: true },
-          { id: nextId(), name: "Priya Nair", badge: "A-1091", shift: "Evening · 4:00 PM – 12:00 AM", active: true },
-          { id: nextId(), name: "Deshawn Reed", badge: "A-1103", shift: "Evening · 4:00 PM – 12:00 AM", active: true },
-          { id: nextId(), name: "Sofia Marino", badge: "A-1118", shift: "Evening · 4:00 PM – 12:00 AM", active: true },
-          { id: nextId(), name: "Tom Becker", badge: "A-0987", shift: "Evening · 4:00 PM – 12:00 AM", active: false }
-        ];
-        var maria = employees[0].id, james = employees[1].id, priya = employees[2].id,
-            deshawn = employees[3].id, sofia = employees[4].id;
-        records = [
-          { id: nextId(), empId: maria, inISO: at(-2, 7, 2), outISO: at(-2, 15, 31), note: "" },
-          { id: nextId(), empId: priya, inISO: at(-2, 14, 57), outISO: at(-2, 23, 8), note: "" },
-          { id: nextId(), empId: james, inISO: at(-1, 6, 55), outISO: at(-1, 15, 6), note: "" },
-          { id: nextId(), empId: maria, inISO: at(-1, 7, 1), outISO: at(-1, 16, 45), note: "Missed check-out — end time confirmed by shift lead and fixed in the log." },
-          { id: nextId(), empId: deshawn, inISO: at(-1, 15, 3), outISO: at(-1, 23, 12), note: "" },
-          { id: nextId(), empId: sofia, inISO: at(0, 7, 6), outISO: at(0, 12, 2), note: "Left midday for a dentist appointment." },
-          { id: nextId(), empId: maria, inISO: at(0, 7, 4), outISO: at(0, 15, 33), note: "" },
-          { id: nextId(), empId: james, inISO: at(0, 6, 58), outISO: null, note: "" },
-          { id: nextId(), empId: priya, inISO: at(0, 14, 59), outISO: null, note: "" }
-        ];
-      }
-      seed();
+      /* ---------------- Production start: EMPTY ----------------
+         The live roster and log come from the shared backend. If the
+         backend is briefly unreachable, the console simply starts empty
+         — no sample employees or sample records are ever shown. */
+
 
       /* ---------------- Shared backend API ----------------
          When this page is hosted with the backend (Netlify Functions or the
@@ -626,6 +585,8 @@
          false and everything below falls back to the original in-browser
          session behavior, untouched. */
       var apiOnline = false;
+      var OFFLINE_MSG = "Can't reach the shared log right now \u2014 that was NOT recorded. Check the connection, wait a few seconds and try again, or let the manager know.";
+      function requireOnline() { if (!apiOnline) { toast(OFFLINE_MSG); return false; } return true; }
 
       /* ---------------- Manager auth ----------------
          The list, the log, the roster, and the CSV export are MANAGER-ONLY,
@@ -713,7 +674,7 @@
           return { id: e.id, name: e.name, badge: e.badge || "", shift: e.shift || "", active: !!e.active };
         });
         records = (st.records || []).map(function (r) {
-          return { id: r.id, empId: r.employeeId, inISO: r.checkIn, outISO: r.checkOut || null, note: r.note || "" };
+          return { id: r.id, empId: r.employeeId, inISO: r.checkIn, outISO: r.checkOut || null, note: r.note || "", editedAt: r.editedAt || null };
         });
         var mx = 0;
         employees.forEach(function (e) { if (e.id > mx) mx = e.id; });
@@ -935,6 +896,7 @@
               '<div class="who"><div class="name">' + esc(e.name) + '</div>' +
               '<div class="meta">In at <span class="mono">' + fmtTime(r.inISO) + '</span> · ' + esc(e.shift) + '</div></div>' +
               '<div style="text-align:right"><span class="chip on">On shift</span>' +
+              ((Date.now() - new Date(r.inISO).getTime() > 14 * 3600 * 1000) ? '<div style="margin-top:5px;font-weight:700;color:#b42318">No check-out?</div>' : '') +
               '<div class="mono" style="margin-top:5px;font-weight:600">' + fmtDur(durMs(r)) + '</div></div></div>';
           }).join("");
         }
@@ -971,6 +933,7 @@
         if (!b) return;
         var e = empById(parseInt(b.getAttribute("data-id"), 10));
         if (!e) return;
+        if (!requireOnline()) return;
         var action = b.getAttribute("data-action");
         if (apiOnline) {
           var p = action === "in" ? apiFetch("/checkin", { employeeId: e.id }) : apiFetch("/checkout", { employeeId: e.id });
@@ -1015,6 +978,7 @@
       document.getElementById("quickAddForm").addEventListener("submit", function (ev) {
         ev.preventDefault();
         var data = readQuickAdd(); if (!data) return;
+        if (!requireOnline()) return;
         if (apiOnline) {
           apiFetch("/checkin", data).then(function (res) {
             ev.target.reset();
@@ -1032,6 +996,7 @@
       });
       document.getElementById("qaAddOnly").addEventListener("click", function () {
         var data = readQuickAdd(); if (!data) return;
+        if (!requireOnline()) return;
         if (apiOnline) {
           apiFetch("/employees", data).then(function (res) {
             document.getElementById("quickAddForm").reset();
@@ -1079,6 +1044,8 @@
             var html = '<div class="rec">' +
               '<div class="r1"><span class="rname">' + esc(name) + '</span>' +
               (r.outISO ? '<span class="chip done">Completed</span>' : '<span class="chip on">On shift</span>') +
+              (r.editedAt ? '<span class="chip off">Edited</span>' : '') +
+              (!r.outISO && (Date.now() - new Date(r.inISO).getTime() > 14 * 3600 * 1000) ? '<span class="chip" style="background:#fde8e8;color:#b42318">No check-out?</span>' : '') +
               '<span class="dur mono">' + fmtDur(durMs(r)) + '</span></div>' +
               '<div class="times">In <b class="mono">' + fmtTime(r.inISO) + '</b> · Out <b class="mono">' + (r.outISO ? fmtTime(r.outISO) : "—") + '</b></div>' +
               (r.note ? '<div class="note">Note: ' + esc(r.note) + '</div>' : '') +
@@ -1108,6 +1075,7 @@
         var editBtn = ev.target.closest("button[data-edit]");
         var delBtn = ev.target.closest("button[data-del]");
         var saveBtn = ev.target.closest("button[data-save]");
+        if ((delBtn || saveBtn) && !requireOnline()) return;
         if (editBtn) {
           var id = parseInt(editBtn.getAttribute("data-edit"), 10);
           editingId = editingId === id ? null : id;
@@ -1216,6 +1184,7 @@
       document.getElementById("rosterList").addEventListener("click", function (ev) {
         var t = ev.target.closest("button[data-toggle]");
         var rm = ev.target.closest("button[data-remove]");
+        if ((t || rm) && !requireOnline()) return;
         if (t) {
           var e = empById(parseInt(t.getAttribute("data-toggle"), 10));
           if (e && apiOnline) {
@@ -1245,6 +1214,7 @@
         ev.preventDefault();
         var name = document.getElementById("raName").value.trim();
         if (!name) return;
+        if (!requireOnline()) return;
         var data2 = {
           name: name,
           badge: document.getElementById("raBadge").value.trim(),
@@ -1286,7 +1256,7 @@
         lines.push("");
 
         lines.push(csvRow(["CHECK-IN / CHECK-OUT RECORDS"]));
-        lines.push(csvRow(["Employee Name", "Employee ID / Badge", "Date", "Check-In Time", "Check-Out Time", "Duration (hours)", "Duration", "Status", "Notes"]));
+        lines.push(csvRow(["Employee Name", "Employee ID / Badge", "Date", "Check-In Time", "Check-Out Time", "Duration (hours)", "Duration", "Status", "Notes", "Edited"]));
         var sorted = records.slice().sort(function (a, b) { return a.inISO < b.inISO ? -1 : 1; });
         sorted.forEach(function (r) {
           var e = empById(r.empId);
@@ -1300,7 +1270,8 @@
             r.outISO ? hours : "",
             fmtDur(durMs(r)),
             r.outISO ? "Completed" : "On shift (still checked in)",
-            r.note || ""
+            r.note || "",
+            r.editedAt ? "Yes \u2014 corrected " + fmtDate(r.editedAt) + " " + fmtTime(r.editedAt) : ""
           ]));
         });
         lines.push("");
@@ -1384,7 +1355,7 @@
       // not on the manager console. Default base is the fixed public share
       // link; a manager can swap in their Netlify URL in the poster tab and
       // the QR re-points to <netlify-url>/?checkin=1.
-      var PUBLIC_URL = "https://muse.ai/s/adecco-j-crew-check-in-demo-xke6xg4xl2yxyxxe/iO0hBRpYERLXuUe7O6oNEVtVAgjSGqbaXaC0cQkU2pc";
+      var PUBLIC_URL = "https://lucky-sherbet-b357b7.netlify.app";
       var qrBaseUrl = PUBLIC_URL;
       function checkinUrlFor(base) {
         var b = String(base || "").trim();
@@ -1423,20 +1394,9 @@
       var resetBtn = document.getElementById("btnResetQrUrl");
       if (resetBtn) resetBtn.addEventListener("click", function () {
         qrBaseUrl = PUBLIC_URL;
-        document.getElementById("netlifyUrl").value = "";
+        document.getElementById("netlifyUrl").value = PUBLIC_URL;
         drawQr();
-        toast("QR reset to the Muse share check-in link");
-      });
-      var dlHtmlBtn = document.getElementById("btnDownloadHtml");
-      if (dlHtmlBtn) dlHtmlBtn.addEventListener("click", function () {
-        var html = "<!doctype html>\n" + document.documentElement.outerHTML;
-        var blob = new Blob([html], { type: "text/html;charset=utf-8" });
-        var url = URL.createObjectURL(blob);
-        var a = document.createElement("a");
-        a.href = url; a.download = "index.html";
-        document.body.appendChild(a); a.click(); document.body.removeChild(a);
-        setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
-        toast("index.html downloaded — drag it onto app.netlify.com/drop to host it");
+        toast("QR reset to this site's check-in link");
       });
 
       /* ---------------- Check-in mode (?checkin=1) ---------------- */
@@ -1468,22 +1428,6 @@
       });
       drawQr();
 
-      /* ---------------- Demo controls ---------------- */
-      document.getElementById("btnClearDemo").addEventListener("click", function () {
-        if (apiOnline) {
-          var chain = Promise.resolve();
-          records.slice().forEach(function (r) { chain = chain.then(function () { return apiFetch("/records/delete", { id: r.id }); }); });
-          employees.slice().forEach(function (e) { chain = chain.then(function () { return apiFetch("/employees/delete", { id: e.id }); }); });
-          chain.then(function () { editingId = null; toast("Shared log cleared — the console is empty and ready for real entries"); return refreshFromServer(); })
-               .catch(function (err) { toast(err.message || "Clear failed"); });
-          return;
-        }
-        employees = [];
-        records = [];
-        editingId = null;
-        toast("Sample data cleared — the console is empty and ready for real entries");
-        renderAll();
-      });
 
       /* ---------------- Identity card handlers ---------------- */
       document.getElementById("idPickList").addEventListener("click", function (ev) {
@@ -1519,6 +1463,7 @@
       });
       document.getElementById("idBigAction").addEventListener("click", function () {
         var idn = loadIdentity(); if (!idn) return;
+        if (!requireOnline()) return;
         var emp = empById(idn.employeeId);
         var confirmEl = document.getElementById("idConfirm");
         function showConfirm(rec, isOut) {
